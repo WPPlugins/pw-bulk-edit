@@ -1,29 +1,3 @@
-<?php
-
-/*
-Copyright (C) 2016-2017 Pimwick, LLC
-
-This program is free software; you can redistribute it and/or
-modify it under the terms of the GNU General Public License
-as published by the Free Software Foundation; either version 2
-of the License, or (at your option) any later version.
-
-This program is distributed in the hope that it will be useful,
-but WITHOUT ANY WARRANTY; without even the implied warranty of
-MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
-GNU General Public License for more details.
-
-You should have received a copy of the GNU General Public License
-along with this program; if not, write to the Free Software
-Foundation, Inc., 51 Franklin Street, Fifth Floor, Boston, MA  02110-1301, USA.
-*/
-
-// Exit if accessed directly
-if ( !defined( 'ABSPATH' ) ) {
-	exit;
-}
-
-?>
 <span id="pwbe-dialog-content-select" class="pwbe-dialog-content" data-function="pwbeBulkEditorSelectHandler">
 	<span class="pwbe-bulkedit-field-name"></span>:
 	<p>
@@ -42,7 +16,11 @@ if ( !defined( 'ABSPATH' ) ) {
 			case 'init':
 				dialog.find('.pwbe-bulkedit-field-name').text(fieldName);
 
-				var options = jQuery('.pwbe-dropdown-template-' + dataField + ' option').not('.pwbe-dropdown-visibility-variation').clone();
+				var optionsTemplate = jQuery('.pwbe-dropdown-template-' + dataField + ' option');
+				if (!optionsTemplate || optionsTemplate.length == 0) {
+					optionsTemplate = jQuery('.pwbe-dropdown-template-attributes-' + dataField + ' option');
+				}
+				var options = optionsTemplate.not('.pwbe-dropdown-visibility-variation').clone();
 				options.appendTo(select);
 
 				select.focus();

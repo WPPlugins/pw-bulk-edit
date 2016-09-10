@@ -1,28 +1,17 @@
-<?php
-
-/*
-Copyright (C) 2016-2017 Pimwick, LLC
-
-This program is free software; you can redistribute it and/or
-modify it under the terms of the GNU General Public License
-as published by the Free Software Foundation; either version 2
-of the License, or (at your option) any later version.
-
-This program is distributed in the hope that it will be useful,
-but WITHOUT ANY WARRANTY; without even the implied warranty of
-MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
-GNU General Public License for more details.
-
-You should have received a copy of the GNU General Public License
-along with this program; if not, write to the Free Software
-Foundation, Inc., 51 Franklin Street, Fifth Floor, Boston, MA  02110-1301, USA.
-*/
-
-// Exit if accessed directly
-if ( !defined( 'ABSPATH' ) ) {
-    exit;
-}
-
-echo $results;
-
-?>
+<div class="updated notice notice-success pwbe-products-updated-message">
+	<p>
+		<?php
+			echo number_format( count($products) ) . ' product';
+			if (count($products) != 1) { echo 's'; }
+			echo ' updated.';
+		?>
+		<span id="pwbe-message-close" class="pwbe-pull-right">
+			<i class="fa fa-close pwbe-link"></i>
+		</span>
+	</p>
+</div>
+<script>
+	jQuery('#pwbe-message-close').click(function() {
+		jQuery(this).closest('.pwbe-products-updated-message').remove();
+	});
+</script>

@@ -1,7 +1,7 @@
 <?php
 
 /*
-Copyright (C) 2016-2017 Pimwick, LLC
+Copyright (C) 2016 Pimwick, LLC
 
 This program is free software; you can redistribute it and/or
 modify it under the terms of the GNU General Public License
@@ -18,65 +18,60 @@ along with this program; if not, write to the Free Software
 Foundation, Inc., 51 Franklin Street, Fifth Floor, Boston, MA  02110-1301, USA.
 */
 
-// Exit if accessed directly
-if ( !defined( 'ABSPATH' ) ) {
-	exit;
-}
-
 if ( ! class_exists( 'PWBE_SQL_Builder' ) ) :
 
 final class PWBE_SQL_Builder {
 
+	const MAX_RESULTS = 500000;
+
 	public function get_products( $post ) {
 		global $wpdb;
-
-		$wpdb->show_errors();
 
 		$common_fields = "
 			post.ID AS post_id,
 			post.post_content AS post_content,
+			sku.meta_value AS _sku,
+			regular_price.meta_value AS _regular_price,
+			sale_price.meta_value AS _sale_price,
+			COALESCE(NULLIF(tax_status.meta_value, ''), 'taxable') AS _tax_status,
+			COALESCE(tax_class.meta_value, '" . PW_Bulk_Edit::NULL . "') AS _tax_class,
+			COALESCE(NULLIF(manage_stock.meta_value, ''), 'no') AS _manage_stock,
+			CAST(stock.meta_value AS SIGNED) AS _stock,
+			COALESCE(NULLIF(backorders.meta_value, ''), 'no') AS _backorders,
+			COALESCE(NULLIF(stock_status.meta_value, ''), 'instock') AS _stock_status,
+			COALESCE(NULLIF(visibility.meta_value, ''), '" . apply_filters( 'woocommerce_product_visibility_default' , 'visible' ) . "') AS _visibility,
+			COALESCE(NULLIF(featured.meta_value, ''), 'no') AS _featured,
 			post.post_status AS post_status,
 			parent.ID AS parent_post_id,
-			parent.post_title AS post_title,
-
-            meta__sku.meta_value AS _sku,
-            meta__regular_price.meta_value AS _regular_price,
-            meta__sale_price.meta_value AS _sale_price
+			parent.post_title AS post_title
 		";
 
-        $common_joins = "
-            LEFT JOIN
-                {$wpdb->postmeta} AS meta__sku ON (meta__sku.post_id = post.ID AND meta__sku.meta_key = '_sku')
-            LEFT JOIN
-                {$wpdb->postmeta} AS meta__regular_price ON (meta__regular_price.post_id = post.ID AND meta__regular_price.meta_key = '_regular_price')
-            LEFT JOIN
-                {$wpdb->postmeta} AS meta__sale_price ON (meta__sale_price.post_id = post.ID AND meta__sale_price.meta_key = '_sale_price')
-        ";
+		$common_joins = "
+			LEFT JOIN
+				{$wpdb->postmeta} AS sku ON (sku.post_id = post.ID AND sku.meta_key = '_sku')
+			LEFT JOIN
+				{$wpdb->postmeta} AS regular_price ON (regular_price.post_id = post.ID AND regular_price.meta_key = '_regular_price')
+			LEFT JOIN
+				{$wpdb->postmeta} AS sale_price ON (sale_price.post_id = post.ID AND sale_price.meta_key = '_sale_price')
+			LEFT JOIN
+				{$wpdb->postmeta} AS tax_status ON (tax_status.post_id = post.ID AND tax_status.meta_key = '_tax_status')
+			LEFT JOIN
+				{$wpdb->postmeta} AS tax_class ON (tax_class.post_id = post.ID AND tax_class.meta_key = '_tax_class')
+			LEFT JOIN
+				{$wpdb->postmeta} AS manage_stock ON (manage_stock.post_id = post.ID AND manage_stock.meta_key = '_manage_stock')
+			LEFT JOIN
+				{$wpdb->postmeta} AS stock ON (stock.post_id = post.ID AND stock.meta_key = '_stock')
+			LEFT JOIN
+				{$wpdb->postmeta} AS backorders ON (backorders.post_id = post.ID AND backorders.meta_key = '_backorders')
+			LEFT JOIN
+				{$wpdb->postmeta} AS stock_status ON (stock_status.post_id = post.ID AND stock_status.meta_key = '_stock_status')
+			LEFT JOIN
+				{$wpdb->postmeta} AS featured ON (featured.post_id = post.ID AND featured.meta_key = '_featured')
+			LEFT JOIN
+				{$wpdb->postmeta} AS visibility ON (visibility.post_id = post.ID AND visibility.meta_key = '_visibility')
+		";
 
-        if ( !empty( $post['order_by'] ) ) {
-            $column = PWBE_Columns::get_by_field( $post['order_by'] );
-            if ( !empty( $column ) && $column['table'] == 'meta' && !in_array( $column['field'], array( '_sku', '_regular_price', '_sale_price' ) ) ) {
-
-                $common_fields .= "
-                    , `meta_{$column[field]}`.meta_value AS `{$column[field]}`
-                ";
-
-                $common_joins .= "
-                    LEFT JOIN
-                        {$wpdb->postmeta} AS `meta_{$column[field]}` ON (`meta_{$column[field]}`.post_id = post.ID AND `meta_{$column[field]}`.meta_key = '{$column[field]}')
-                ";
-            }
-        }
-
-        $common_where = $this->build_common_sql( '-0', $post['main_group_type'], $post, $common_fields, $common_joins );
-
-        $common_fields = apply_filters( 'pwbe_common_fields', $common_fields );
-        $common_joins = apply_filters( 'pwbe_common_joins', $common_joins );
-        $common_where = apply_filters( 'pwbe_common_where', $common_where );
-
-		@set_time_limit( 0 );
-
-		$wpdb->query("SET SQL_BIG_SELECTS=1");
+		$common_where = $this->build_where_clause( '-0', $post['main_group_type'], $post );
 
 		$wpdb->query("DROP TABLE IF EXISTS pwbe_variations");
 		$wpdb->query("CREATE TEMPORARY TABLE pwbe_variations (post_id INT, parent_post_id INT)");
@@ -116,23 +111,10 @@ final class PWBE_SQL_Builder {
 					)
 		");
 
-        if ( $products = PWBE_DB::query( "
+		$products = $wpdb->get_results("
 			SELECT
 				DISTINCT
-				(
-					SELECT
-						terms.slug
-					FROM
-						{$wpdb->term_relationships} AS term_relationships
-					JOIN
-						{$wpdb->term_taxonomy} AS term_taxonomy ON (term_taxonomy.term_taxonomy_id = term_relationships.term_taxonomy_id)
-					JOIN
-						{$wpdb->terms} AS terms ON (terms.term_id = term_taxonomy.term_id)
-					WHERE
-						term_relationships.object_id = post.ID
-						AND term_taxonomy.taxonomy = 'product_type'
-					LIMIT 1
-				) AS product_type,
+				CASE WHEN variation.ID IS NOT NULL THEN 'variable_product' ELSE 'simple_product' END AS product_type,
 				$common_fields
 			FROM
 				pwbe_products
@@ -161,34 +143,203 @@ final class PWBE_SQL_Builder {
 			$common_joins
 			WHERE
 				post.post_type = 'product_variation'
-				AND (
-					SELECT
-						terms.slug
-					FROM
-						{$wpdb->term_relationships} AS term_relationships
-					JOIN
-						{$wpdb->term_taxonomy} AS term_taxonomy ON (term_taxonomy.term_taxonomy_id = term_relationships.term_taxonomy_id)
-					JOIN
-						{$wpdb->terms} AS terms ON (terms.term_id = term_taxonomy.term_id)
-					WHERE
-						term_relationships.object_id = post.post_parent
-						AND term_taxonomy.taxonomy = 'product_type'
-					LIMIT 1
-				) != 'simple'
 
 			ORDER BY
 				" . $this->build_order_by( $post ) . "
-		" ) ) {
-            return $products;
-        } else {
-            return 'MySQL Error: ' . PWBE_DB::error();
-        }
+			LIMIT
+				" . PWBE_SQL_Builder::MAX_RESULTS . "
+		");
+
+		return $products;
 	}
 
-    private function build_common_sql( $suffix, $group_type, $fields, &$sql_fields, &$sql_joins ) {
+	public static function get_filter_criteria() {
 		global $wpdb;
 
-		$sql_where = "(";
+		$filter_types = array(
+			'Category'			=> array( 'value' => 'categories', 'type' => 'categories' ),
+			'Description'		=> array( 'value' => 'post_content', 'type' => 'string' ),
+			'Product Name'		=> array( 'value' => 'post_title', 'type' => 'string' ),
+			'Regular Price'		=> array( 'value' => 'regular_price', 'type' => 'currency' ),
+			'Sale Price'		=> array( 'value' => 'sale_price', 'type' => 'currency' ),
+			'SKU'				=> array( 'value' => 'sku', 'type' => 'string' ),
+			'Tag'				=> array( 'value' => 'tags', 'type' => 'tags' )
+		);
+
+		// Add any Attributes
+		foreach ( wc_get_attribute_taxonomies() as $attribute ) {
+			$name = $attribute->attribute_label;
+			$value = wc_attribute_taxonomy_name( $attribute->attribute_name );
+
+			$filter_types[$name] = array( 'value' => $value, 'type' => 'attributes' );
+		}
+
+		ksort( $filter_types );
+
+		return $filter_types;
+	}
+
+	public static function get_product_columns() {
+
+		$product_columns[] = array(
+			'name' => 'Product Name',
+			'type' => 'text',
+			'table' => 'post',
+			'field' => 'post_title',
+			'readonly' => 'false',
+			'visibility' => 'parent',
+			'sortable' => 'true'
+		);
+
+		$product_columns[] = array(
+			'name' => 'Product Description',
+			'type' => 'textarea',
+			'table' => 'post',
+			'field' => 'post_content',
+			'readonly' => 'false',
+			'visibility' => 'both',
+			'sortable' => 'true'
+		);
+
+		$product_columns[] = array(
+			'name' => 'SKU',
+			'type' => 'text',
+			'table' => 'meta',
+			'field' => '_sku',
+			'readonly' => 'false',
+			'visibility' => 'both',
+			'sortable' => 'true'
+		);
+
+		$product_columns[] = array(
+			'name' => 'Regular Price',
+			'type' => 'currency',
+			'table' => 'meta',
+			'field' => '_regular_price',
+			'readonly' => 'false',
+			'visibility' => 'variation',
+			'sortable' => 'true'
+		);
+
+		$product_columns[] = array(
+			'name' => 'Sale Price',
+			'type' => 'currency',
+			'table' => 'meta',
+			'field' => '_sale_price',
+			'readonly' => 'false',
+			'visibility' => 'variation',
+			'sortable' => 'true'
+		);
+
+		if ( wc_tax_enabled() ) {
+			$product_columns[] = array(
+				'name' => 'Tax Status',
+				'type' => 'select',
+				'table' => 'meta',
+				'field' => '_tax_status',
+				'readonly' => 'false',
+				'visibility' => 'parent',
+				'sortable' => 'true'
+			);
+
+			$product_columns[] = array(
+				'name' => 'Tax Class',
+				'type' => 'select',
+				'table' => 'meta',
+				'field' => '_tax_class',
+				'readonly' => 'false',
+				'visibility' => 'both',
+				'sortable' => 'true'
+			);
+		}
+
+		$product_columns[] = array(
+			'name' => 'Manage Stock',
+			'type' => 'checkbox',
+			'table' => 'meta',
+			'field' => '_manage_stock',
+			'readonly' => 'false',
+			'visibility' => 'both',
+			'sortable' => 'true'
+		);
+
+		$product_columns[] = array(
+			'name' => 'Stock Quantity',
+			'type' => 'number',
+			'table' => 'meta',
+			'field' => '_stock',
+			'readonly' => 'false',
+			'visibility' => 'both',
+			'sortable' => 'true'
+		);
+
+		$product_columns[] = array(
+			'name' => 'Allow Backorders?',
+			'type' => 'select',
+			'table' => 'meta',
+			'field' => '_backorders',
+			'readonly' => 'false',
+			'visibility' => 'parent',
+			'sortable' => 'true'
+		);
+
+		$product_columns[] = array(
+			'name' => 'Stock Status',
+			'type' => 'select',
+			'table' => 'meta',
+			'field' => '_stock_status',
+			'readonly' => 'false',
+			'visibility' => 'variation',
+			'sortable' => 'true'
+		);
+
+		$product_columns[] = array(
+			'name' => 'Catalog Visibility',
+			'type' => 'select',
+			'table' => 'meta',
+			'field' => '_visibility',
+			'readonly' => 'false',
+			'visibility' => 'parent',
+			'sortable' => 'true'
+		);
+
+		$product_columns[] = array(
+			'name' => 'Featured',
+			'type' => 'checkbox',
+			'table' => 'meta',
+			'field' => '_featured',
+			'readonly' => 'false',
+			'visibility' => 'parent',
+			'sortable' => 'true'
+		);
+
+		$product_columns[] = array(
+			'name' => 'Status',
+			'type' => 'select',
+			'table' => 'post',
+			'field' => 'post_status',
+			'readonly' => 'false',
+			'visibility' => 'parent',
+			'sortable' => 'true'
+		);
+
+		$product_columns[] = array(
+			'name' => 'ID',
+			'type' => 'number',
+			'table' => 'post',
+			'field' => 'post_id',
+			'readonly' => 'true',
+			'visibility' => 'both',
+			'sortable' => 'true'
+		);
+
+		return $product_columns;
+	}
+
+	private function build_where_clause( $suffix, $group_type, $fields ) {
+		global $wpdb;
+
+		$sql = "(";
 
 		// Inside each group, loop through the nested statements.
 		for ($row_index = 0; $row_index < count( $fields['row'] ); $row_index++ ) {
@@ -222,77 +373,68 @@ final class PWBE_SQL_Builder {
 			switch ( $field_name ) {
 				case 'pwbe_and':
 				case 'pwbe_or':
-					$row_sql = $this->build_common_sql( "$suffix-$row_index", $field_name, $fields, $sql_fields, $sql_joins );
+					$sql .= $this->build_where_clause( "$suffix-$row_index", $field_name, $fields );
 				break;
 
 				case 'categories':
-					$row_sql = $this->taxonomy_search( 'product_cat', $filter_type, $field_value );
-				break;
-
 				case 'tags':
-					$row_sql = $this->taxonomy_search( 'product_tag', $filter_type, $field_value );
+					$sql .= $this->terms_search( 'terms.term_taxonomy_id', $filter_type, $field_value );
 				break;
 
 				case 'post_content':
-					$row_sql = $this->string_search( 'parent.post_content', $filter_type, $field_value );
+					$sql .= $this->string_search( 'parent.post_content', $filter_type, $field_value );
 				break;
 
 				case 'post_title':
-					$row_sql = $this->string_search( 'parent.post_title', $filter_type, $field_value );
+					$sql .= $this->string_search( 'parent.post_title', $filter_type, $field_value );
 				break;
 
 				case 'regular_price':
-					$row_sql = $this->numeric_search( 'meta__regular_price.meta_value', $filter_type, $field_value, $field_value2 );
+					$sql .= $this->numeric_search( 'regular_price.meta_value', $filter_type, $field_value, $field_value2 );
 				break;
 
 				case 'sale_price':
-					$row_sql = $this->numeric_search( 'meta__sale_price.meta_value', $filter_type, $field_value, $field_value2 );
+					$sql .= $this->numeric_search( 'sale_price.meta_value', $filter_type, $field_value, $field_value2 );
 				break;
 
 				case 'post_excerpt':
-					$row_sql = $this->string_search( 'post.post_excerpt', $filter_type, $field_value );
+					$sql .= $this->string_search( 'parent.post_exerpt', $filter_type, $field_value );
 				break;
 
 				case 'sku':
-					$row_sql = $this->string_search( 'meta__sku.meta_value', $filter_type, $field_value );
+					$sql .= $this->string_search( 'sku.meta_value', $filter_type, $field_value );
 				break;
 
 				default:
-                    if ( $filter_type == 'is checked' || $filter_type == 'is not checked' ) {
-                        $row_sql = $this->boolean_search( "`{$field_name}`.meta_value", $filter_type, $field_value );
+					if ( substr( $field_name, 0, 3 ) == 'pa_' ) {
 
-                    } else {
-						if ( PW_Bulk_Edit::starts_with( 'pa_', $field_name ) ) {
-							$row_sql = $this->attributes_search( $field_name, $filter_type, $field_value );
+						$sql .= $this->attributes_search( $field_name, $filter_type, $field_value );
 
-						} else {
-							if ( $group_type == 'pwbe_and' ) {
-								$row_sql = ' 1 = 1 ';
+					} else {
+						if ( $group_type == 'pwbe_and' ) {
+							$sql .= " 1 = 1 ";
 
-							} else if ( $group_type == 'pwbe_or' ) {
-								$row_sql = ' 1 != 1  ';
-							}
+						} else if ( $group_type == 'pwbe_or' ) {
+							$sql .= " 1 != 1  ";
 						}
 					}
 				break;
 			}
 
-			$sql_where .= apply_filters( 'pwbe_where_clause', $row_sql, $field_name, $filter_type, $field_value, $field_value2, $group_type );
-
 			if ( $group_type == 'pwbe_and' ) {
-				$sql_where .= " AND ";
+				$sql .= " AND ";
 
 			} else if ( $group_type == 'pwbe_or' ) {
-				$sql_where .= " OR  ";
+				$sql .= " OR  ";
 			}
 		}
 
 		// Yank the trailing AND/OR.
-		$sql_where = substr($sql_where, 0, -5);
+		$sql = substr($sql, 0, -5);
 
-		$sql_where .= ") ";
+		$sql .= ") ";
 
-		return $sql_where;
+		return $sql;
 	}
 
 	private function string_search( $field_name, $filter_type, $value ) {
@@ -354,53 +496,30 @@ final class PWBE_SQL_Builder {
 		}
 	}
 
-	private function taxonomy_search( $taxonomy, $filter_type, $values ) {
+	private function terms_search( $field_name, $filter_type, $values ) {
 		global $wpdb;
 
-		$placeholders = implode( ', ', array_fill( 0, count( $values ), '%s' ) );
-
-		if ( !empty( $values ) ) {
-			array_unshift( $values, $taxonomy );
-		}
+		$placeholders = implode( ', ', array_fill( 0, count( $values ), '%d' ) );
 
 		switch( $filter_type ) {
 			case 'is any of':
 			case 'is none of':
 				$negator = ( $filter_type == 'is none of' ) ? 'NOT' : '';
-				return $wpdb->prepare("$negator EXISTS (SELECT 1 FROM {$wpdb->term_taxonomy} AS tax JOIN {$wpdb->term_relationships} AS r ON (r.term_taxonomy_id = tax.term_taxonomy_id) JOIN {$wpdb->terms} AS t ON (t.term_id = tax.term_id) WHERE tax.taxonomy = %s AND r.object_id = parent.ID AND t.slug IN ($placeholders))", $values);
+				return $wpdb->prepare("$negator EXISTS (SELECT 1 FROM {$wpdb->term_relationships} AS terms WHERE terms.object_id = parent.ID AND $field_name IN ($placeholders))", $values);
 			break;
 
 			case 'is all of':
-				array_push( $values, count($values) - 1 );
-				return $wpdb->prepare("(SELECT COUNT(*) FROM {$wpdb->term_taxonomy} AS tax JOIN {$wpdb->term_relationships} AS r ON (r.term_taxonomy_id = tax.term_taxonomy_id) JOIN {$wpdb->terms} AS t ON (t.term_id = tax.term_id) WHERE tax.taxonomy = %s AND r.object_id = parent.ID AND t.slug IN ($placeholders)) = %d", $values );
+				array_push( $values, count($values) );
+				return $wpdb->prepare("(SELECT COUNT(*) FROM {$wpdb->term_relationships} AS terms WHERE terms.object_id = parent.ID AND $field_name IN ($placeholders)) = %d", $values );
 			break;
 
-			case 'is empty':
-			case 'is not empty':
-				$negator = ( $filter_type == 'is empty' ) ? 'NOT' : '';
-				return $wpdb->prepare("$negator EXISTS (SELECT 1 FROM {$wpdb->term_taxonomy} AS tax JOIN {$wpdb->term_relationships} AS r ON (r.term_taxonomy_id = tax.term_taxonomy_id) JOIN {$wpdb->terms} AS t ON (t.term_id = tax.term_id) WHERE tax.taxonomy = %s AND r.object_id = parent.ID)", $taxonomy);
-			break;
 		}
 	}
-
-    private function boolean_search( $field_name, $filter_type, $value ) {
-        global $wpdb;
-
-        switch( $filter_type ) {
-            case 'is checked':
-                return "LOWER(TRIM($field_name)) IN ('yes', 'true')";
-            break;
-
-            default:
-                return "COALESCE(NULLIF(LOWER(TRIM($field_name)), ''), 'no') IN ('no', 'false')";
-            break;
-        }
-    }
 
 	private function attributes_search( $field_name, $filter_type, $values ) {
 		global $wpdb;
 
-		$slugs = implode( ', ', array_fill( 0, count( $values ), '%s' ) );
+		$term_ids = implode( ', ', array_fill( 0, count( $values ), '%d' ) );
 
 		switch( $filter_type ) {
 			case 'is any of':
@@ -411,51 +530,15 @@ final class PWBE_SQL_Builder {
 						$negator EXISTS (
 							SELECT 1
 							FROM {$wpdb->term_relationships} AS r
-							JOIN {$wpdb->term_taxonomy} AS tax ON (tax.term_taxonomy_id = r.term_taxonomy_id)
-							JOIN {$wpdb->terms} AS t ON (t.term_id = tax.term_id)
-							WHERE r.object_id = post.ID AND t.slug IN ($slugs)
+							JOIN {$wpdb->term_taxonomy} AS t ON (t.term_taxonomy_id = r.term_taxonomy_id AND t.term_id IN ($term_ids))
+							WHERE r.object_id = post.ID
 						)
 					)
 				",
 				$values);
 
-				$variable_attribute = $this->variation_attributes_search( $field_name, $filter_type, $values );
-
-				return "($simple_attribute OR $variable_attribute)";
-			break;
-
-			case 'is all of':
-				array_push( $values, count($values) );
-				$simple_attribute = $wpdb->prepare("
-					post.post_type != 'product_variation' AND (
-						SELECT COUNT(*)
-						FROM {$wpdb->term_relationships} AS r
-						JOIN {$wpdb->term_taxonomy} AS tax ON (tax.term_taxonomy_id = r.term_taxonomy_id)
-						JOIN {$wpdb->terms} AS t ON (t.term_id = tax.term_id)
-						WHERE r.object_id = post.ID AND t.slug IN ($slugs)
-					) = %d
-				",
-				$values);
-
-				$variable_attribute = $this->variation_attributes_search( $field_name, $filter_type, $values );
-
-				return "($simple_attribute OR $variable_attribute)";
-			break;
-
-		}
-	}
-
-	private function variation_attributes_search( $field_name, $filter_type, $values ) {
-		global $wpdb;
-
-		$slugs = implode( ', ', array_fill( 0, count( $values ), '%s' ) );
-
-		switch( $filter_type ) {
-			case 'is any of':
-			case 'is none of':
-				$negator = ( $filter_type == 'is none of' ) ? 'NOT' : '';
-				array_unshift( $values, 'attribute_' . $field_name );
-				return $wpdb->prepare("
+				array_unshift( $values, wc_variation_attribute_name( $field_name ) );
+				$variable_attribute = $wpdb->prepare("
 					post.post_type = 'product_variation' AND (
 						$negator EXISTS (
 							SELECT 1
@@ -463,42 +546,13 @@ final class PWBE_SQL_Builder {
 							WHERE
 								m.post_id = post.ID
 								AND m.meta_key = %s
-								AND m.meta_value IN ($slugs)
+								AND m.meta_value IN (SELECT t.slug FROM {$wpdb->terms} AS t WHERE t.term_id IN ($term_ids))
 						)
 					)
 				",
 				$values);
-			break;
 
-			case 'is all of':
-				array_push( $values, count($values) );
-				array_unshift( $values, 'attribute_' . $field_name );
-				return $wpdb->prepare("
-					post.post_type = 'product_variation' AND (
-						SELECT COUNT(*)
-						FROM {$wpdb->postmeta} AS m
-						WHERE
-							m.post_id = post.ID
-							AND m.meta_key = %s
-							AND m.meta_value IN ($slugs)
-					) = %d
-				",
-				$values);
-			break;
-
-			case 'is empty':
-			case 'is not empty':
-				$negator = ( $filter_type == 'is empty' ) ? 'NOT' : '';
-				return $wpdb->prepare("
-					post.post_type = 'product_variation' AND $negator EXISTS (
-						SELECT 1
-						FROM {$wpdb->postmeta} AS m
-						WHERE
-							m.post_id = post.ID
-							AND m.meta_key = %s
-					)
-				",
-				$field_name);
+				return "($simple_attribute OR $variable_attribute)";
 			break;
 
 		}
@@ -506,24 +560,21 @@ final class PWBE_SQL_Builder {
 
 	private function build_order_by( $post ) {
 		$order_by = 'post_title';
-		$direction = 'ASC';
-
-		if ( !empty( $post['order_by_desc'] ) ) {
-			$direction = 'DESC';
-		}
 
 		if ( !empty( $post['order_by'] ) ) {
-            $column = PWBE_Columns::get_by_field( $post['order_by'] );
-            if ( !empty( $column ) ) {
-                if ( $column['type'] == 'currency' ) {
-                    $order_by = "LENGTH($column[field]) $direction, $column[field] $direction";
-                } else {
-                    $order_by = "$column[field] $direction";
-                }
+			foreach ( $this->get_product_columns() as $column ) {
+				if ( $column['field'] === $post['order_by'] ) {
+					$order_by = $column['field'];
+					break;
+				}
 			}
 		}
 
-		$order_by .= ', COALESCE(NULLIF(parent_post_id, 0), post_id), NULLIF(parent_post_id, 0) IS NOT NULL, post_id';
+		if ( !empty( $post['order_by_desc'] ) ) {
+			$order_by .= ' DESC';
+		}
+
+		$order_by .= ', post_title, parent_post_id, CASE WHEN product_type = \'variation\' THEN 1 ELSE 0 END';
 
 		return $order_by;
 	}

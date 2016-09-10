@@ -20,7 +20,6 @@ jQuery(function($) {
 					});
 
 					dialog.find('.pwbe-bulkedit-field-name').text(fieldName);
-					$('#pwbe-bulkedit-dialog').focus();
 
 				break;
 
@@ -28,6 +27,12 @@ jQuery(function($) {
 				case 'sort_text_desc':
 				case 'sort_number_asc':
 				case 'sort_number_desc':
+
+					if (jQuery('.pwbe-field-changed').length > 0) {
+						if (!confirm('Unsaved changes will be lost.')) {
+							return;
+						}
+					}
 
 					$('#pwbe-order-by').val(header.attr('data-field'));
 					if (key.slice(-4) == 'desc') {
@@ -37,25 +42,6 @@ jQuery(function($) {
 					}
 
 					$('#pwbe-filters-form').submit();
-				break;
-
-				case 'hide':
-					var viewName = $('#pwbe-view').val();
-
-					if (viewName.startsWith('pwbeview_')) {
-						viewName = prompt('Name your custom view, for example "My View"', '');
-					}
-
-					if (viewName) {
-						// Hide the column.
-						$('.pwbe-results-table-header-td').filter(function() { return $(this).attr('data-field') == header.attr('data-field'); }).addClass('pwbe-hidden-column');
-						$('.pwbe-results-table-cell-td').filter(function() { return $(this).attr('data-field') == header.attr('data-field'); }).addClass('pwbe-hidden-cell');
-
-						pwbeSaveCurrentView(viewName);
-						$('#pwbe-view').val(viewName);
-						$('#pwbe-view-edit').removeClass('pwbe-hidden');
-					}
-
 				break;
 
 				default:
@@ -68,23 +54,10 @@ jQuery(function($) {
 			"edit": {name: "Edit All Checked Products", icon: "fa-pencil-square-o", visible: function(key, opt) { return ($(this).attr('data-readonly') != 'true'); } },
   			separator1: { "type": "cm_separator", visible: function(key, opt) { return ($(this).attr('data-readonly') != 'true' && $(this).attr('data-sortable') == 'true'); } },
 			"sort_text_asc": {name: "Sort Ascending", icon: "fa-sort-amount-asc", visible: function(key, opt) { return ($(this).attr('data-sortable') == 'true'); } },
-			"sort_text_desc": {name: "Sort Descending", icon: "fa-sort-amount-desc", visible: function(key, opt) { return ($(this).attr('data-sortable') == 'true'); } },
-			separator2: { "type": "cm_separator", visible: function(key, opt) { return ($(this).attr('data-readonly') != 'true' || $(this).attr('data-sortable') == 'true'); } },
-			"hide": {name: "Hide Column", icon: "fa-eye-slash" }
+			"sort_text_desc": {name: "Sort Descending", icon: "fa-sort-amount-desc", visible: function(key, opt) { return ($(this).attr('data-sortable') == 'true'); } }
 		}
 	});
 });
-
-var lastChecked = null;
-
-function pwbeSelectRow(row) {
-	var checkbox = row.find('.pwbe-product-checkbox');
-	if (checkbox.prop('checked')) {
-		row.addClass('pwbe-product-tr-selected');
-	} else {
-		row.removeClass('pwbe-product-tr-selected');
-	}
-}
 
 function pwbeSearchResults() {
 
@@ -93,42 +66,8 @@ function pwbeSearchResults() {
 		jQuery('.pwbe-checkall').prop('checked', allChecked);
 	});
 
-	jQuery('.pwbe-product-checkbox').click(function(e) {
-		pwbeSelectRow(jQuery(this).closest('.pwbe-product-tr'));
-
-		if (!lastChecked) {
-			lastChecked = this;
-			return;
-		}
-
-		if (e.shiftKey) {
-			var start = jQuery('.pwbe-product-checkbox').index(this);
-			var end = jQuery('.pwbe-product-checkbox').index(lastChecked);
-
-			jQuery('.pwbe-product-checkbox').slice(Math.min(start,end), Math.max(start,end)+ 1).each(function(index) {
-				var checkbox = jQuery(this);
-				checkbox.prop('checked', lastChecked.checked);
-				pwbeSelectRow(checkbox.closest('.pwbe-product-tr'));
-			});
-		}
-
-		lastChecked = this;
-	});
-
 	jQuery('.pwbe-checkall').change(function () {
-		jQuery('.pwbe-product-checkbox').each(function(index) {
-			var checkbox = jQuery(this);
-			checkbox.prop('checked', !checkbox.prop('checked'));
-			pwbeSelectRow(checkbox.closest('.pwbe-product-tr'));
-		});
-	});
-
-	jQuery('#pwbe-bulkedit-dialog').keydown(function(e) {
-		if (e.keyCode == 27) {
-			jQuery('#pwbe-bulkedit-dialog-button-cancel').trigger('click');
-			e.preventDefault();
-			return false;
-		}
+		jQuery('.pwbe-product-checkbox').prop('checked', jQuery(this).prop('checked'));
 	});
 
 	jQuery('#pwbe-bulkedit-dialog-button-apply').click(function(e) {
@@ -141,6 +80,50 @@ function pwbeSearchResults() {
 
 	jQuery('#pwbe-bulkedit-dialog-button-cancel').click(function(e) {
 		pwbeBulkEditDialogClose();
+		e.preventDefault();
+		return false;
+	});
+
+	jQuery('#pwbe-results-form').submit(function(e) {
+		var valid = true;
+		var fields = jQuery('.pwbe-filter-field');
+		for(var i = 0, len = fields.length; i < len; i++) {
+			var field = jQuery(fields[i]);
+			if ( field.is(':visible') && !field.val() ) {
+				field.closest('.pwbe-filter-row').find('.pwbe-filter-required').css('display', 'block');
+				valid = false;
+			} else {
+				field.closest('.pwbe-filter-row').find('.pwbe-filter-required').css('display', 'none');
+			}
+		}
+
+		if (!valid) {
+			return false;
+		}
+
+		jQuery('.pwbe-processing-message').text('Saving...');
+		jQuery('.pwbe-processing').css('display', 'block');
+		jQuery('#pwbe-results').html('');
+
+		var products = [];
+		var changedFields = jQuery(this).find('.pwbe-field-changed');
+		for(var x = 0, len2 = changedFields.length; x < len2; x++) {
+			var input = jQuery(changedFields[x]).find('input:first');
+
+			products.push({
+				'post_id': input.attr('data-post-id'),
+				'field': input.attr('data-field'),
+				'value': input.val(),
+			});
+		}
+
+		jQuery('body').css('cursor', 'wait');
+		jQuery.post(ajaxurl, { 'action': 'pwbe_save_products', 'products': products }, function(response) {
+			jQuery('#pwbe-filters-form').submit();
+			jQuery('#pwbe-message').html(response);
+			jQuery('body').css('cursor', 'default');
+		});
+
 		e.preventDefault();
 		return false;
 	});
@@ -164,15 +147,7 @@ function pwbeSearchResults() {
 		if (jQuery(this).closest('.pwbe-field').hasClass('pwbe-field-readonly')) { return false; }
 
 		// Close out any open editors.
-		var valid = true;
-		jQuery('.pwbe-temporary-editor-container').each(function() {
-			if (!pwbeAcceptFieldEdit(jQuery(this))) {
-				valid = false;
-			}
-		});
-		if (!valid) {
-			return false;
-		}
+		jQuery('.pwbe-field-edit-button-accept').click();
 
 		var text = jQuery(this);
 		text.css('display', 'none');
@@ -191,7 +166,7 @@ function pwbeSearchResults() {
 
 		switch (inputType) {
 			case 'currency':
-				input = jQuery('<input type="text" autocomplete="off" />');
+				input = jQuery('<input type="number" autocomplete="off" step="0.01" />');
 				input.val(hiddenInput.val());
 			break;
 
@@ -205,8 +180,8 @@ function pwbeSearchResults() {
 			break;
 
 			case 'select':
-				input = jQuery('<select style="width: 300px;"></select>');
-				jQuery('.pwbe-dropdown-template-' + fieldName + ' option, .pwbe-dropdown-template-' + fieldName + ' option').clone().appendTo(input);
+				input = jQuery('<select style="max-width: 300px;"></select>');
+				jQuery('.pwbe-dropdown-template-' + fieldName + ' option, .pwbe-dropdown-template-attributes-' + fieldName + ' option').clone().appendTo(input);
 				input.val(hiddenInput.val());
 			break;
 
@@ -225,17 +200,31 @@ function pwbeSearchResults() {
 
 		// Hide unavailable options (selects).
 		if (input.prop('type') == 'select-one' || input.prop('type') == 'select-multiple') {
-			if (productType == 'variation') {
-				input.find('.pwbe-dropdown-visibility-parent').css('display', 'none');
-			} else {
-				input.find('.pwbe-dropdown-visibility-variation').css('display', 'none');
+			switch (productType) {
+				case 'simple_product':
+				case 'variable_product':
+					input.find('.pwbe-dropdown-visibility-variation').css('display', 'none');
+				break;
+
+				case 'variation':
+					input.find('.pwbe-dropdown-visibility-parent').css('display', 'none');
+				break;
 			}
 		}
 
 		var acceptButton = jQuery('<div class="button button-secondary pwbe-field-edit-button pwbe-field-edit-button-accept" title="Accept changes"><i class="fa fa-check fa-fw pwbe-field-edit-button-accept-icon"></i></div>');
 		acceptButton.insertAfter(input);
 		acceptButton.click(function(e) {
-			pwbeAcceptFieldEdit(editorContainer);
+			cell.addClass('pwbe-results-table-td');
+			var hiddenInput = editorContainer.siblings('.pwbe-field-value');
+			var input = editorContainer.find('.pwbe-temporary-editor');
+			if (input.attr('type') == 'checkbox') {
+				var yesNo = input.prop('checked') ? 'yes' : 'no';
+				pwbeFieldUpdate(hiddenInput, yesNo);
+			} else {
+				pwbeFieldUpdate(hiddenInput, input.val());
+			}
+			pwbeCloseTemporaryEditor();
 			e.preventDefault();
 			return false;
 		});
@@ -272,12 +261,11 @@ function pwbeSearchResults() {
 			switch (e.keyCode) {
 				case 9: // Tab
 					var hiddenInput = editorContainer.siblings('.pwbe-field-value');
-					if (pwbeAcceptFieldEdit(editorContainer)) {
-						if (e.shiftKey) {
-							pwbeFieldMove(hiddenInput, 'left');
-						} else {
-							pwbeFieldMove(hiddenInput, 'right');
-						}
+					input.siblings('.pwbe-field-edit-button-accept').click();
+					if (e.shiftKey) {
+						pwbeFieldMove(hiddenInput, 'left');
+					} else {
+						pwbeFieldMove(hiddenInput, 'right');
 					}
 					handled = true;
 				break;
@@ -285,12 +273,11 @@ function pwbeSearchResults() {
 				case 13: // Enter
 					if (!input.is('textarea')) {
 						var hiddenInput = editorContainer.siblings('.pwbe-field-value');
-						if (pwbeAcceptFieldEdit(editorContainer)) {
-							if (e.shiftKey) {
-								pwbeFieldMove(hiddenInput, 'up');
-							} else {
-								pwbeFieldMove(hiddenInput, 'down');
-							}
+						input.siblings('.pwbe-field-edit-button-accept').click();
+						if (e.shiftKey) {
+							pwbeFieldMove(hiddenInput, 'up');
+						} else {
+							pwbeFieldMove(hiddenInput, 'down');
 						}
 						handled = true;
 					}
@@ -328,16 +315,8 @@ function pwbeSearchResults() {
 	});
 
 	jQuery('#pwbe-product-save-button').click(function(e) {
-		var valid = true;
-		jQuery('.pwbe-temporary-editor-container').each(function() {
-			if (!pwbeAcceptFieldEdit(jQuery(this))) {
-				valid = false;
-			}
-		});
-		if (valid) {
-			pwbeSaveFields();
-		}
-
+		jQuery('.pwbe-field-edit-button-accept').click();
+		jQuery('#pwbe-results-form').submit();
 		e.preventDefault();
 		return false;
 	});
@@ -374,9 +353,6 @@ function pwbeSearchResults() {
 				pwbeFieldUpdate(hiddenInput, originalValue, true);
 			}
 
-			pwbeUndoHistory.length = 0;
-			pwbeRedoHistory.length = 0;
-
 			pwbeProductButtonsEnableDisable();
 			jQuery('#pwbe-message').html('');
 		}
@@ -384,235 +360,6 @@ function pwbeSearchResults() {
 		e.preventDefault();
 		return false;
 	});
-
-	jQuery('#pwbe-view').change(function() {
-		jQuery('body').css('cursor', 'wait');
-
-		jQuery('.pwbe-results-table-header-td.pwbe-hidden-column').removeClass('pwbe-hidden-column');
-		jQuery('.pwbe-results-table-cell-td.pwbe-hidden-cell').removeClass('pwbe-hidden-cell');
-
-		var viewName = jQuery(this).val();
-
-		if (viewName.startsWith('pwbeview_')) {
-			jQuery('#pwbe-view-edit').addClass('pwbe-hidden');
-			jQuery('#pwbe-view-delete').addClass('pwbe-hidden');
-			jQuery('#pwbe-view-custom').remove();
-		} else {
-			jQuery('#pwbe-view-edit').removeClass('pwbe-hidden');
-			jQuery('#pwbe-view-delete').removeClass('pwbe-hidden');
-		}
-
-		jQuery.post(ajaxurl, {
-			'action': 'pwbe_get_view',
-			'name': viewName
-		}, function(data) {
-			for (var i in data) {
-				jQuery('.pwbe-results-table-header-td').filter(function() { return jQuery(this).attr('data-field') == data[i]; } ).addClass('pwbe-hidden-column');
-				jQuery('.pwbe-results-table-cell-td').filter(function() { return jQuery(this).attr('data-field') == data[i]; } ).addClass('pwbe-hidden-cell');
-			}
-
-			pwbeResizeFixedHeaderColumns();
-
-			jQuery('body').css('cursor', 'default');
-		});
-	});
-
-	jQuery('#pwbe-view-edit').click(function() {
-		pwbeShowDialog('edit-view', 'edit-view');
-	});
-
-	jQuery('#pwbe-edit-view-dialog-button-cancel').click(function(e) {
-		pwbeEditViewDialogClose();
-	});
-
-	jQuery('#pwbe-view-delete').click(function() {
-
-		var viewName = jQuery('#pwbe-view').val();
-
-		if (viewName.startsWith('pwbeview_')) {
-			return;
-		}
-
-		if (!confirm('Are you sure you want to delete the view "' + viewName + '"?')) {
-			return;
-		}
-
-		jQuery('body').css('cursor', 'wait');
-
-		jQuery.post(ajaxurl, {
-			'action': 'pwbe_delete_view',
-			'name': viewName
-		}, function(data) {
-			jQuery('.pwbe-results-table-header-td.pwbe-hidden-column').removeClass('pwbe-hidden-column');
-			jQuery('.pwbe-results-table-cell-td.pwbe-hidden-cell').removeClass('pwbe-hidden-cell');
-			jQuery('#pwbe-view').val('');
-			jQuery('#pwbe-view-edit').addClass('pwbe-hidden');
-			jQuery('#pwbe-view-delete').addClass('pwbe-hidden');
-			jQuery('#pwbe-view option').filter(function() { return this.value == viewName; }).remove();
-
-			jQuery('body').css('cursor', 'default');
-		});
-	});
-
-	var resultsHeader = jQuery('#pwbe-header-results');
-	if (resultsHeader.length > 0) {
-		var adminBarHeight = jQuery('#wpadminbar').height();
-		var header = resultsHeader.find('.pwbe-tr').clone();
-		var fixedHeader = jQuery('#pwbe-header-fixed').css('top', adminBarHeight + 'px').append(header);
-		var offsetTop = resultsHeader.offset().top - adminBarHeight;
-		var offsetLeft = resultsHeader.offset().left;
-
-		pwbeResizeFixedHeaderColumns();
-
-		jQuery(window).bind('scroll', function() {
-			fixedHeader.css('left', offsetLeft - jQuery(window).scrollLeft());
-
-			var offset = jQuery(this).scrollTop();
-
-			if (offset >= offsetTop && fixedHeader.is(':hidden')) {
-				fixedHeader.show();
-			} else if (offset < offsetTop) {
-				fixedHeader.hide();
-			}
-		});
-	}
-}
-
-function pwbeResizeFixedHeaderColumns() {
-	jQuery('#pwbe-header-fixed').width(jQuery('#pwbe-header-results').width());
-	jQuery('#pwbe-header-fixed .pwbe-results-table-header-td').each(function(index) {
-		jQuery(this).width(jQuery('#pwbe-header-results .pwbe-results-table-header-td').eq(index).width());
-	});
-}
-
-function pwbeSaveFields() {
-	var valid = true;
-	var fields = jQuery('.pwbe-filter-field');
-	for(var i = 0, len = fields.length; i < len; i++) {
-		var field = jQuery(fields[i]);
-		if ( field.is(':visible') && !field.val() ) {
-			field.closest('.pwbe-filter-row').find('.pwbe-filter-required').css('display', 'block');
-			valid = false;
-		} else {
-			field.closest('.pwbe-filter-row').find('.pwbe-filter-required').css('display', 'none');
-		}
-	}
-
-	if (!valid) {
-		return false;
-	}
-
-	jQuery('body').css('cursor', 'wait');
-	jQuery('#pwbe-results-error').html('').addClass('pwbe-hidden');
-	jQuery('.pwbe-processing-message').text('Saving...');
-	jQuery('.pwbe-processing').css('display', 'block');
-	jQuery('#pwbe-results-container').css('display', 'none');
-
-	var changedFields = jQuery('.pwbe-field-changed');
-
-	// Start the saving loop
-	pwbeSaveField(0, changedFields);
-}
-
-var pwbeSaveBatchSize = 25;
-
-function pwbeSaveField(index, values) {
-	if (index < values.length) {
-		var fields = [];
-
-		for (var x = 0; x < pwbeSaveBatchSize && x < values.length; x++) {
-			var input = jQuery(values[index + x]).find('input:first');
-			var displayName = jQuery('#pwbe-header-results .pwbe-results-table-header-td').filter(function() { return jQuery(this).attr('data-field') == input.attr('data-field'); } ).find('.pwbe-header').text();
-			fields.push({
-				'post_id': input.attr('data-post-id'),
-				'parent_post_id': input.attr('data-parent-post-id'),
-				'product_type': input.attr('data-product-type'),
-				'field': input.attr('data-field'),
-				'value': input.val(),
-				'old_value': input.attr('data-original-value'),
-				'display_name': displayName
-			});
-		}
-
-		var current_record = (index + fields.length);
-		if (current_record > values.length) { current_record = values.length; }
-		jQuery('.pwbe-processing-message').text('Saving ' + current_record + ' of ' + values.length);
-
-		jQuery.post(ajaxurl, { 'action': 'pwbe_save_products', 'fields': fields }, function(response) {
-			if (response == 'success') {
-				// Save the next product.
-				pwbeSaveField(index + pwbeSaveBatchSize, values);
-			} else {
-				jQuery('#pwbe-results-error').html(response).removeClass('pwbe-hidden');
-				jQuery('.pwbe-processing-message').text('');
-				jQuery('.pwbe-processing').css('display', 'none');
-				jQuery('#pwbe-results-container').css('display', 'block');
-				jQuery('body').css('cursor', 'default');
-			}
-		}).fail(function() {
-			jQuery.get(ajaxurl, { 'action': 'pwbe_get_save_products_error' }, function(response) {
-
-				jQuery('#pwbe-results-error').html(response).removeClass('pwbe-hidden');
-				jQuery('.pwbe-processing-message').text('');
-				jQuery('.pwbe-processing').css('display', 'none');
-				jQuery('#pwbe-results-container').css('display', 'block');
-				jQuery('body').css('cursor', 'default');
-			}).fail(function(xhr, textStatus, errorThrown) {;
-				alert(ajaxurl + ' ' + errorThrown);
-			});
-		});
-
-	} else {
-		jQuery('.pwbe-field-changed').removeClass('pwbe-field-changed');
-		jQuery('#pwbe-filters-form').submit();
-		jQuery('.pwbe-saving-status').css('display', 'none');
-		jQuery('body').css('cursor', 'default');
-	}
-}
-
-function pwbeSaveCurrentView(viewName) {
-	jQuery('body').css('cursor', 'wait');
-
-	var hiddenColumns = [];
-	jQuery('#pwbe-header-results .pwbe-hidden-column').each(function() {
-		hiddenColumns.push(jQuery(this).children('.pwbe-header').attr('data-field'));
-	});
-
-	jQuery.post(ajaxurl, {
-		'action': 'pwbe_save_view',
-		'name': viewName,
-		'view_data': JSON.stringify( hiddenColumns )
-	}, function(data) {
-		if (jQuery('#pwbe-view option').filter(function() { return this.value == viewName; }).length == 0) {
-			jQuery('#pwbe-view').append(jQuery("<option></option>").attr("value", viewName).text(viewName));
-		}
-
-		jQuery('#pwbe-view').val(viewName);
-		jQuery('#pwbe-view-save').addClass('pwbe-hidden');
-		jQuery('#pwbe-view-delete').removeClass('pwbe-hidden');
-
-		if (jQuery('#pwbe-header-results .pwbe-hidden-column').length > 0) {
-			jQuery('#pwbe-view-edit').removeClass('pwbe-hidden');
-		}
-
-		jQuery('#pwbe-view-custom').remove();
-		jQuery('body').css('cursor', 'default');
-	});
-}
-
-function pwbeAcceptFieldEdit(editorContainer) {
-	var hiddenInput = editorContainer.siblings('.pwbe-field-value');
-	var input = editorContainer.find('.pwbe-temporary-editor');
-	var newValue = input.val();
-
-	if (input.attr('type') == 'checkbox') {
-		newValue = input.prop('checked') ? 'yes' : 'no';
-	}
-
-	pwbeFieldUpdate(hiddenInput, newValue);
-	editorContainer.closest('.pwbe-td').addClass('pwbe-results-table-td');
-	pwbeCloseTemporaryEditor();
-	return true;
 }
 
 function pwbeFieldMove(input, direction, sameElement) {
@@ -683,8 +430,13 @@ function pwbeBulkEditDialogApply() {
 	var func = editor.attr('data-function');
 	var fieldName = editor.attr('data-field');
 
+	var salePriceRegularPriceSwitcharoo = false;
+	if (fieldName == '_sale_price' && editor.find('.pwbe-bulkedit-use-regular-price:first').prop('checked')) {
+		salePriceRegularPriceSwitcharoo = true;
+	}
+
 	pwbeUndoHistory.push({'action': 'bulk_begin'});
-	pwbeRedoHistory.length = 0;
+	pwbeRedoHistory = [];
 
 	var checkboxes = jQuery('.pwbe-product-checkbox');
 	for (var i = 0, len = checkboxes.length; i < len; i++) {
@@ -695,7 +447,11 @@ function pwbeBulkEditDialogApply() {
 			if (!productDiv.hasClass('pwbe-field-readonly')) {
 				var fieldInput = productDiv.children('.pwbe-field-value').first();
 				var oldValue = fieldInput.val();
-				var regularPrice = checkbox.closest('.pwbe-tr').find('.pwbe-field-_regular_price').children('.pwbe-field-value').first().val();
+
+				// Sale Price can be adjusted based on Regular Price.
+				if (salePriceRegularPriceSwitcharoo) {
+					oldValue = checkbox.closest('.pwbe-tr').find('.pwbe-field-_regular_price').children('.pwbe-field-value').first().val();
+				}
 
 				var newValue = window[func]('apply', oldValue);
 				if (newValue != fieldInput.val()) {
@@ -723,36 +479,22 @@ function pwbeBulkEditDialogClose() {
 	window[func]('reset');
 }
 
-function pwbeEditViewDialogClose() {
-	var dialog = jQuery('#pwbe-edit-view-dialog');
-	var func = dialog.find('.pwbe-dialog-content:visible:first').attr('data-function');
-
-	dialog.css('display', 'none');
-	jQuery('.pwbe-overlay').remove();
-
-	window[func]('reset');
-}
-
-function pwbeFieldUpdate(field, newValue, skipHistory) {
-
-    var thousandSeparator = jQuery('#pwbe-price-thousand-separator').val();
-    var decimalSeparator = jQuery('#pwbe-price-decimal-separator').val();
+function pwbeFieldUpdate(field, value, skipHistory) {
 
 	var oldValue = field.val();
+	field.val(value);
+
 	var inputType = field.attr('data-input-type');
 	var fieldName = field.attr('data-field');
-
-	if (inputType == 'currency') {
-		newValue = String(newValue).replace(thousandSeparator, '');
-	}
-
-	field.val(newValue);
-
-	var displayValue = newValue;
+	var displayValue = value;
 
 	switch (inputType) {
 		case 'select':
-			displayValue = jQuery('.pwbe-dropdown-template-' + fieldName + ' option').filter(function() { return jQuery(this).attr('value') == newValue; }).text();
+			var dropdown = jQuery('.pwbe-dropdown-template-' + fieldName + ' option[value="' + value + '"]');
+			if (!dropdown || dropdown.length == 0) {
+				dropdown = jQuery('.pwbe-dropdown-template-attributes-' + fieldName + ' option[value="' + value + '"]');
+			}
+			displayValue = dropdown.text();
 		break;
 
 		default:
@@ -768,35 +510,32 @@ function pwbeFieldUpdate(field, newValue, skipHistory) {
 	parent.find('.pwbe-field-label').text(displayValue).css('display', 'block');
 
 	var originalValue = field.attr('data-original-value');
-	if (pwbeValueHasChanged(originalValue, newValue, inputType)) {
+	if (pwbeValueHasChanged(originalValue, value, inputType)) {
 		parent.addClass('pwbe-field-changed');
 
 		// We'll do special formatting for numbers and currency (higher/lower).
 		if (inputType == 'number' || inputType == 'currency') {
 			if (!originalValue) { originalValue = 0; }
 
-			var decimalNewValue = parseFloat(String(newValue).replace(thousandSeparator, '').replace(decimalSeparator, '.'));
-			var decimalOriginalValue = parseFloat(String(originalValue).replace(thousandSeparator, '').replace(decimalSeparator, '.'));
-
-			if (decimalNewValue > decimalOriginalValue) {
+			if (parseFloat(value) > parseFloat(originalValue)) {
 				parent.addClass('pwbe-field-changed-up');
-			} else if (decimalNewValue < decimalOriginalValue) {
+			} else if (parseFloat(value) < parseFloat(originalValue)) {
 				parent.addClass('pwbe-field-changed-down');
 			}
 		}
 	}
 
 	if (skipHistory != true) {
-		if (pwbeValueHasChanged(oldValue, newValue, inputType)) {
+		if (pwbeValueHasChanged(oldValue, value, inputType)) {
 			var action = {
 				'action': 'field',
 				'field': field,
 				'oldValue': oldValue,
-				'newValue': newValue
+				'newValue': value
 			};
 
 			pwbeUndoHistory.push(action);
-			pwbeRedoHistory.length = 0;
+			pwbeRedoHistory = [];
 		}
 	}
 
@@ -873,10 +612,9 @@ function pwbeRedo(repeat) {
 }
 
 function pwbeProductButtonsEnableDisable() {
-	var isDirty = (pwbeUndoHistory.length > 0 || pwbeRedoHistory.length > 0);
+	var isDirty = (jQuery('.pwbe-field-changed').length > 0);
 	jQuery('.pwbe-results-buttons').find('button').prop('disabled', !isDirty);
 
-	jQuery('#pwbe-product-undo-button').prop('disabled', (pwbeUndoHistory.length == 0));
 	jQuery('#pwbe-product-redo-button').prop('disabled', (pwbeRedoHistory.length == 0));
 }
 
