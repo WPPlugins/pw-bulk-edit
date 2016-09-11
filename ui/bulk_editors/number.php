@@ -8,17 +8,17 @@
 		<div class="form-field">
 			<div class="pwbe-bulkedit-details pwbe-bulkedit-details-fixed">
 				<label for="pwbe-bulkedit-fixed-value">Set <span class="pwbe-bulkedit-field-name"></span> to the following value:</label><br />
-				$<input type="number" step="0.01" min="0" id="pwbe-bulkedit-fixed-value" name="pwbe-bulkedit-fixed-value" />
+				<input type="number" step="0.01" min="0" id="pwbe-bulkedit-fixed-value" name="pwbe-bulkedit-fixed-value" />
 			</div>
 
 			<div class="pwbe-bulkedit-details pwbe-bulkedit-details-increase">
 				<label for="pwbe-bulkedit-increase-value">Increase <span class="pwbe-bulkedit-field-name"></span> by the following value:</label><br />
-				$<input type="number" id="pwbe-bulkedit-increase-value" name="pwbe-bulkedit-increase-value" /><br />
+				<input type="number" id="pwbe-bulkedit-increase-value" name="pwbe-bulkedit-increase-value" /><br />
 			</div>
 
 			<div class="pwbe-bulkedit-details pwbe-bulkedit-details-decrease">
 				<label for="pwbe-bulkedit-decrease-value">Decrease <span class="pwbe-bulkedit-field-name"></span> by the following value:</label><br />
-				$<input type="number" id="pwbe-bulkedit-decrease-value" name="pwbe-bulkedit-decrease-value" />
+				<input type="number" id="pwbe-bulkedit-decrease-value" name="pwbe-bulkedit-decrease-value" />
 				<p><input type="checkbox" class="pwbe-bulkedit-allow-negative" id="pwbe-bulkedit-decrease-allow-negative" checked><label for="pwbe-bulkedit-decrease-allow-negative">Allow values to be less than zero.</label></p>
 			</div>
 
