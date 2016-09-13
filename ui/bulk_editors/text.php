@@ -1,11 +1,11 @@
 <span id="pwbe-dialog-content-text" class="pwbe-dialog-content" data-function="pwbeBulkEditorTextHandler">
-	<fieldset id="pwbe-bulkedit-mode">
-		<input type="radio" value="replace" name="pwbe-bulkedit-mode" id="pwbe-bulkedit-mode-replace" /> <label for="pwbe-bulkedit-mode-replace">Search and replace</label><br />
-		<input type="radio" value="prepend" name="pwbe-bulkedit-mode" id="pwbe-bulkedit-mode-prepend" /> <label for="pwbe-bulkedit-mode-prepend">Add to the beginning</label><br />
-		<input type="radio" value="append" name="pwbe-bulkedit-mode" id="pwbe-bulkedit-mode-append" /> <label for="pwbe-bulkedit-mode-append">Add to the end</label><br />
-		<input type="radio" value="uppercase" name="pwbe-bulkedit-mode" id="pwbe-bulkedit-mode-uppercase" /> <label for="pwbe-bulkedit-mode-uppercase">ALL UPPERCASE</label><br />
-		<input type="radio" value="lowercase" name="pwbe-bulkedit-mode" id="pwbe-bulkedit-mode-lowercase" /> <label for="pwbe-bulkedit-mode-lowercase">all lowercase</label><br />
-		<input type="radio" value="propercase" name="pwbe-bulkedit-mode" id="pwbe-bulkedit-mode-propercase" /> <label for="pwbe-bulkedit-mode-propercase">Proper Case Words</label>
+	<fieldset id="pwbe-bulkedit-text-mode">
+		<input type="radio" value="replace" name="pwbe-bulkedit-text-mode" id="pwbe-bulkedit-text-mode-replace" /> <label for="pwbe-bulkedit-text-mode-replace">Search and replace</label><br />
+		<input type="radio" value="prepend" name="pwbe-bulkedit-text-mode" id="pwbe-bulkedit-text-mode-prepend" /> <label for="pwbe-bulkedit-text-mode-prepend">Add to the beginning</label><br />
+		<input type="radio" value="append" name="pwbe-bulkedit-text-mode" id="pwbe-bulkedit-text-mode-append" /> <label for="pwbe-bulkedit-text-mode-append">Add to the end</label><br />
+		<input type="radio" value="uppercase" name="pwbe-bulkedit-text-mode" id="pwbe-bulkedit-text-mode-uppercase" /> <label for="pwbe-bulkedit-text-mode-uppercase">ALL UPPERCASE</label><br />
+		<input type="radio" value="lowercase" name="pwbe-bulkedit-text-mode" id="pwbe-bulkedit-text-mode-lowercase" /> <label for="pwbe-bulkedit-text-mode-lowercase">all lowercase</label><br />
+		<input type="radio" value="propercase" name="pwbe-bulkedit-text-mode" id="pwbe-bulkedit-text-mode-propercase" /> <label for="pwbe-bulkedit-text-mode-propercase">Proper Case Words</label>
 	</fieldset>
 	<div id="pwbe-bulkedit-details-container">
 		<div class="form-field">
@@ -45,7 +45,7 @@
 		white-space: nowrap;
 	}
 
-	#pwbe-bulkedit-mode, #pwbe-bulkedit-details-container {
+	#pwbe-bulkedit-text-mode, #pwbe-bulkedit-details-container {
 		display: inline-block;
 		vertical-align: top;
 	}
@@ -66,7 +66,7 @@
 <script>
 
 	jQuery(function() {
-		jQuery('#pwbe-dialog-content-text').find('input[type=radio][name=pwbe-bulkedit-mode]').change(function() {
+		jQuery('#pwbe-dialog-content-text').find('input[type=radio][name=pwbe-bulkedit-text-mode]').change(function() {
 			var dialog = jQuery('#pwbe-dialog-content-text');
 			var details = dialog.find('.pwbe-bulkedit-details-' + jQuery(this).val()).first();
 
@@ -83,7 +83,7 @@
 		var search = dialog.find('#pwbe-bulkedit-search-text');
 		var replace = dialog.find('#pwbe-bulkedit-replace-text');
 		var caseSensitive = dialog.find('#pwbe-bulkedit-replace-case-sensitive');
-		var mode = dialog.find('input[name=pwbe-bulkedit-mode]:checked').first();
+		var mode = dialog.find('input[name=pwbe-bulkedit-text-mode]:checked').first();
 
 		switch (action) {
 			case 'init':

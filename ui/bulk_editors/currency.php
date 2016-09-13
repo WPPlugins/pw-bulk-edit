@@ -1,10 +1,10 @@
 <span id="pwbe-dialog-content-currency" class="pwbe-dialog-content" data-function="pwbeBulkEditorCurrencyHandler">
-	<fieldset id="pwbe-bulkedit-mode">
-		<input type="radio" value="fixed" name="pwbe-bulkedit-mode" id="pwbe-bulkedit-mode-fixed" /> <label for="pwbe-bulkedit-mode-fixed">Set to dollar amount</label><br />
-		<input type="radio" value="fixed-increase" name="pwbe-bulkedit-mode" id="pwbe-bulkedit-mode-fixed-increase" /> <label for="pwbe-bulkedit-mode-fixed-increase">Increase by dollar amount</label><br />
-		<input type="radio" value="fixed-decrease" name="pwbe-bulkedit-mode" id="pwbe-bulkedit-mode-fixed-decrease" /> <label for="pwbe-bulkedit-mode-fixed-decrease">Decrease by dollar amount</label><br />
-		<input type="radio" value="percentage-increase" name="pwbe-bulkedit-mode" id="pwbe-bulkedit-mode-percentage-increase" /> <label for="pwbe-bulkedit-mode-percentage-increase">Increase by percentage</label><br />
-		<input type="radio" value="percentage-decrease" name="pwbe-bulkedit-mode" id="pwbe-bulkedit-mode-percentage-decrease" /> <label for="pwbe-bulkedit-mode-percentage-decrease">Decrease by percentage</label><br />
+	<fieldset id="pwbe-bulkedit-currency-mode">
+		<input type="radio" value="fixed" name="pwbe-bulkedit-currency-mode" id="pwbe-bulkedit-currency-mode-fixed" /> <label for="pwbe-bulkedit-currency-mode-fixed">Set to dollar amount</label><br />
+		<input type="radio" value="fixed-increase" name="pwbe-bulkedit-currency-mode" id="pwbe-bulkedit-currency-mode-fixed-increase" /> <label for="pwbe-bulkedit-currency-mode-fixed-increase">Increase by dollar amount</label><br />
+		<input type="radio" value="fixed-decrease" name="pwbe-bulkedit-currency-mode" id="pwbe-bulkedit-currency-mode-fixed-decrease" /> <label for="pwbe-bulkedit-currency-mode-fixed-decrease">Decrease by dollar amount</label><br />
+		<input type="radio" value="percentage-increase" name="pwbe-bulkedit-currency-mode" id="pwbe-bulkedit-currency-mode-percentage-increase" /> <label for="pwbe-bulkedit-currency-mode-percentage-increase">Increase by percentage</label><br />
+		<input type="radio" value="percentage-decrease" name="pwbe-bulkedit-currency-mode" id="pwbe-bulkedit-currency-mode-percentage-decrease" /> <label for="pwbe-bulkedit-currency-mode-percentage-decrease">Decrease by percentage</label><br />
 	</fieldset>
 	<div id="pwbe-bulkedit-details-container">
 		<div>
@@ -45,7 +45,7 @@
 		white-space: nowrap;
 	}
 
-	#pwbe-bulkedit-mode, #pwbe-bulkedit-details-container {
+	#pwbe-bulkedit-currency-mode, #pwbe-bulkedit-details-container {
 		display: inline-block;
 		vertical-align: top;
 	}
@@ -62,7 +62,7 @@
 <script>
 
 	jQuery(function() {
-		jQuery('#pwbe-bulkedit-mode').find('input[type=radio]').change(function() {
+		jQuery('#pwbe-bulkedit-currency-mode').find('input[type=radio]').change(function() {
 			var mode = jQuery(this).val();
 			var dialog = jQuery('#pwbe-dialog-content-currency');
 			var details = dialog.find('.pwbe-bulkedit-details-' + mode);
@@ -92,7 +92,7 @@
 		var increasePercentage = dialog.find('#pwbe-bulkedit-percentage-increase-amount');
 		var decreasePercentage = dialog.find('#pwbe-bulkedit-percentage-decrease-amount');
 		var allowNegative = dialog.find('.pwbe-bulkedit-allow-negative');
-		var mode = dialog.find('input[name=pwbe-bulkedit-mode]:checked').first();
+		var mode = dialog.find('input[name=pwbe-bulkedit-currency-mode]:checked').first();
 
 		switch (action) {
 			case 'init':

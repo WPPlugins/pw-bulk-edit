@@ -1,19 +1,19 @@
-=== PW Bulk Edit ===
+=== PW WooCommerce Bulk Edit ===
 Contributors: pimwick
 Donate link: https://www.pimwick.com/pw-bulk-edit/
-Tags: woocommerce, products, utilities, tools, bulk, batch, mass, edit, bulk edit, multiple, pimwick
+Tags: woocommerce, products, utilities, tools, bulk, batch, mass, edit, bulk edit, multiple, sale price, sale, price, pimwick
 Requires at least: 4.5
 PHP Version: 5.6
 Tested up to: 4.6
-Stable tag: 1.1
+Stable tag: 1.2
 License: GPLv2 or later
 License URI: http://www.gnu.org/licenses/gpl-3.0.html
 
-PW Bulk Edit is a tremendously powerful way to update your WooCommerce product catalog. Finally, no more tedious clicking through countless pages!
+PW WooCommerce Bulk Edit is a powerful way to update your WooCommerce product catalog. Finally, no more tedious clicking through countless pages!
 
 == Description ==
 
-PW Bulk Edit is a tremendously powerful way to update your WooCommerce product catalog.
+PW WooCommerce Bulk Edit is a powerful way to update your WooCommerce product catalog.
 
 Finally, no more tedious clicking through countless pages! Make changes to your products at the same time with the power of PW Bulk Edit.
 
@@ -80,10 +80,19 @@ Buy the Pro Version for only $20
 
 == Changelog ==
 
+= 1.2 =
+* Fixed an issue that could cause the Currency or Text bulk edit dialog to be blank.
+
+= 1.1 =
+* Removed erroneous dollar sign on the bulk change number dialog.
+
 = 1.0 =
 * Initial version
 
 == Upgrade Notice ==
+
+= 1.2 =
+* Fixed an issue that could cause the Currency or Text bulk edit dialog to be blank.
 
 = 1.0 =
 Initial version
