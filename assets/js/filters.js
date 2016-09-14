@@ -28,6 +28,12 @@ function pwbeInit() {
 		data: { 'action': 'pwbe_filter_results' },
 		dataType: null,
 		beforeSubmit: function(arr, $form, options) {
+			if (jQuery('.pwbe-field-changed').length > 0) {
+				if (!confirm('Unsaved changes will be lost.')) {
+					return false;
+				}
+			}
+
 			jQuery('body').css('cursor', 'wait');
 
 			var results = document.getElementById("pwbe-results");

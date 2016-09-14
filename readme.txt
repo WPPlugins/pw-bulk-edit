@@ -4,8 +4,8 @@ Donate link: https://www.pimwick.com/pw-bulk-edit/
 Tags: woocommerce, products, utilities, tools, bulk, batch, mass, edit, bulk edit, multiple, sale price, sale, price, pimwick
 Requires at least: 4.5
 PHP Version: 5.6
-Tested up to: 4.6
-Stable tag: 1.2
+Tested up to: 4.7
+Stable tag: 1.3
 License: GPLv2 or later
 License URI: http://www.gnu.org/licenses/gpl-3.0.html
 
@@ -26,9 +26,7 @@ _Modify a variety of product fields:_
 * Product Name
 * Product Description
 * SKU
-* Categories
 * Regular Price
-* Sale Price
 * Tax Status
 * Tax Class
 * Manage Stock
@@ -53,8 +51,8 @@ _Other features include:_
 _PW Bulk Edit Pro_ includes even more features for a fraction of the price of similar products!
 
 * Save and load filters
-* Bulk change Categories
-* Bulk edit the Sale price
+* Edit Categories
+* Edit Sale Price, Sale Start Date, and Sale End Date
 * Bulk change the Sale price based on Regular price
 * Edit the Shipping Class
 * 1 year of support
@@ -68,7 +66,6 @@ Buy the Pro Version for only $20
 2. Activate the plugin through the 'Plugins' screen in WordPress
 3. Access the plugin using your WordPress menu under “Pimwick Plugins”
 
-
 == Screenshots ==
 
 1. PW Bulk Edit is so easy to use!
@@ -80,6 +77,9 @@ Buy the Pro Version for only $20
 
 == Changelog ==
 
+= 1.3 =
+* Small bugfixes.
+
 = 1.2 =
 * Fixed an issue that could cause the Currency or Text bulk edit dialog to be blank.
 
@@ -90,6 +90,9 @@ Buy the Pro Version for only $20
 * Initial version
 
 == Upgrade Notice ==
+
+= 1.3 =
+* Small bugfixes.
 
 = 1.2 =
 * Fixed an issue that could cause the Currency or Text bulk edit dialog to be blank.

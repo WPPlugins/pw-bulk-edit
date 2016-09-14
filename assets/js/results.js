@@ -28,12 +28,6 @@ jQuery(function($) {
 				case 'sort_number_asc':
 				case 'sort_number_desc':
 
-					if (jQuery('.pwbe-field-changed').length > 0) {
-						if (!confirm('Unsaved changes will be lost.')) {
-							return;
-						}
-					}
-
 					$('#pwbe-order-by').val(header.attr('data-field'));
 					if (key.slice(-4) == 'desc') {
 						$('#pwbe-order-by-desc').val('DESC');

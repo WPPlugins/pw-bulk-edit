@@ -8,7 +8,7 @@
 		<div class="form-field">
 			<div class="pwbe-bulkedit-details pwbe-bulkedit-details-fixed">
 				<label for="pwbe-bulkedit-fixed-value">Set <span class="pwbe-bulkedit-field-name"></span> to the following value:</label><br />
-				<input type="number" step="0.01" min="0" id="pwbe-bulkedit-fixed-value" name="pwbe-bulkedit-fixed-value" />
+				<input type="number" id="pwbe-bulkedit-fixed-value" name="pwbe-bulkedit-fixed-value" />
 			</div>
 
 			<div class="pwbe-bulkedit-details pwbe-bulkedit-details-increase">

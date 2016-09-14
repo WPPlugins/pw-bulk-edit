@@ -32,7 +32,6 @@ final class PWBE_SQL_Builder {
 			post.post_content AS post_content,
 			sku.meta_value AS _sku,
 			regular_price.meta_value AS _regular_price,
-			sale_price.meta_value AS _sale_price,
 			COALESCE(NULLIF(tax_status.meta_value, ''), 'taxable') AS _tax_status,
 			COALESCE(tax_class.meta_value, '" . PW_Bulk_Edit::NULL . "') AS _tax_class,
 			COALESCE(NULLIF(manage_stock.meta_value, ''), 'no') AS _manage_stock,
@@ -51,8 +50,6 @@ final class PWBE_SQL_Builder {
 				{$wpdb->postmeta} AS sku ON (sku.post_id = post.ID AND sku.meta_key = '_sku')
 			LEFT JOIN
 				{$wpdb->postmeta} AS regular_price ON (regular_price.post_id = post.ID AND regular_price.meta_key = '_regular_price')
-			LEFT JOIN
-				{$wpdb->postmeta} AS sale_price ON (sale_price.post_id = post.ID AND sale_price.meta_key = '_sale_price')
 			LEFT JOIN
 				{$wpdb->postmeta} AS tax_status ON (tax_status.post_id = post.ID AND tax_status.meta_key = '_tax_status')
 			LEFT JOIN
@@ -216,16 +213,6 @@ final class PWBE_SQL_Builder {
 			'type' => 'currency',
 			'table' => 'meta',
 			'field' => '_regular_price',
-			'readonly' => 'false',
-			'visibility' => 'variation',
-			'sortable' => 'true'
-		);
-
-		$product_columns[] = array(
-			'name' => 'Sale Price',
-			'type' => 'currency',
-			'table' => 'meta',
-			'field' => '_sale_price',
 			'readonly' => 'false',
 			'visibility' => 'variation',
 			'sortable' => 'true'
