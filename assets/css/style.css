@@ -1,3 +1,17 @@
+.pwbe-title-container {
+	margin-top: 2em;
+}
+
+.pwbe-title {
+	margin-top: 10px;
+	font-weight: bold;
+	font-size: 2.0em;
+}
+
+.pwbe-version {
+	font-size: 0.8em;
+}
+
 .pwbe-intro {
 	padding-top: 25px;
 	max-width: 700px;
@@ -30,6 +44,10 @@
 	border-radius: 5px;
 	padding: 10px 20px 15px 20px;
 	color: #F1F1F1;
+}
+
+.pwbe-link {
+	text-decoration: none;
 }
 
 .pwbe-link:hover {

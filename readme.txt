@@ -5,7 +5,7 @@ Tags: woocommerce, products, utilities, tools, bulk, batch, mass, edit, bulk edi
 Requires at least: 4.5
 PHP Version: 5.6
 Tested up to: 4.7
-Stable tag: 1.3
+Stable tag: 1.4
 License: GPLv2 or later
 License URI: http://www.gnu.org/licenses/gpl-3.0.html
 
@@ -77,6 +77,9 @@ Buy the Pro Version for only $20
 
 == Changelog ==
 
+= 1.4 =
+* Added Help Documentation.
+
 = 1.3 =
 * Small bugfixes.
 
@@ -90,6 +93,9 @@ Buy the Pro Version for only $20
 * Initial version
 
 == Upgrade Notice ==
+
+= 1.4 =
+* Added Help Documentation.
 
 = 1.3 =
 * Small bugfixes.

@@ -1,7 +1,14 @@
 <div class="wrap" id="pwbe-main">
-	<h1>
-		PW Bulk Edit
-	</h1>
+
+	<div class="pwbe-title-container">
+		<span class="pwbe-pull-right">
+			<a href="<?php echo $help_url; ?>" target="_blank" class="pwbe-link"><i class="fa fa-fw fa-life-ring pwbe-link"></i> Help</a>
+		</span>
+		<span class="pwbe-title">PW WooCommerce Bulk Edit </span>
+		<span class="pwbe-version">v<?php echo $version; ?></span>
+
+		<div>by <a href="https://www.pimwick.com" target="_blank" class="pwbe-link">Pimwick, LLC</a></div>
+	</div>
 
 	<?php include( 'intro.php' ); ?>
 
