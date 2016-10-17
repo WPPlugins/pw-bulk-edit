@@ -2,12 +2,22 @@
 
 	<div class="pwbe-title-container">
 		<span class="pwbe-pull-right">
-			<a href="<?php echo $help_url; ?>" target="_blank" class="pwbe-link"><i class="fa fa-fw fa-life-ring pwbe-link"></i> Help</a>
+			Spread the word!
+			<div id="share-panel" class="">
+				<i data-site="facebook" class="fa fa-facebook-square fa-fw fa-2x pwbe-link pwbe-social-link" title="Share on Facebook"></i>
+				<i data-site="twitter" class="fa fa-twitter-square fa-fw fa-2x pwbe-link pwbe-social-link" title="Share on Twitter"></i>
+				<i data-site="google-plus" class="fa fa-google-plus-square fa-fw fa-2x pwbe-link pwbe-social-link" title="Share on Google+"></i>
+				<i data-site="reddit" class="fa fa-reddit-square fa-fw fa-2x pwbe-link pwbe-social-link" title="Share on Reddit"></i>
+				<i data-site="tumblr" class="fa fa-tumblr-square fa-fw fa-2x pwbe-link pwbe-social-link" title="Share on Tumblr"></i>
+				<i data-site="pinterest" class="fa fa-pinterest-square fa-fw fa-2x pwbe-link pwbe-social-link" title="Share on Pinterest"></i>
+			</div>
 		</span>
 		<span class="pwbe-title">PW WooCommerce Bulk Edit </span>
 		<span class="pwbe-version">v<?php echo $version; ?></span>
 
-		<div>by <a href="https://www.pimwick.com" target="_blank" class="pwbe-link">Pimwick, LLC</a></div>
+		<div>
+			by <a href="https://www.pimwick.com" target="_blank" class="pwbe-link">Pimwick, LLC</a>
+		</div>
 	</div>
 
 	<?php include( 'intro.php' ); ?>

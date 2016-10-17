@@ -34,7 +34,7 @@
 			</div>
 
 			<p class="pwbe-bulkedit-editor-allow-negative-container">
-				<input type="checkbox" class="pwbe-bulkedit-allow-negative" id="pwbe-bulkedit-allow-negative" checked><label for="pwbe-bulkedit-allow-negative">Allow amounts to be less than zero.</label>
+				<input type="checkbox" class="pwbe-bulkedit-allow-negative" id="pwbe-bulkedit-allow-negative"><label for="pwbe-bulkedit-allow-negative">Allow amounts to be less than zero.</label>
 			</p>
 
 		</div>
@@ -157,7 +157,7 @@
 				decreaseFixed.val('');
 				increasePercentage.val('');
 				decreasePercentage.val('');
-				allowNegative.prop('checked', true);
+				allowNegative.prop('checked', false);
 				dialog.find('.pwbe-bulkedit-editor-allow-negative-container').hide();
 				dialog.find('.pwbe-bulkedit-details').hide();
 			break;

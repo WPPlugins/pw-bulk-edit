@@ -65,8 +65,7 @@ function pwbeInit() {
 			}
 		},
 		success: function() {
-			jQuery('.pwbe-filter-visibility-toggle').css('display', 'block');
-			jQuery('#pwbe-show-filters-button').css('display', 'none');
+			jQuery('#pwbe-hide-filters-button').css('display', 'inline');
 			jQuery('.pwbe-processing').css('display', 'none');
 			pwbeSearchResults();
 			jQuery('body').css('cursor', 'default');
@@ -79,7 +78,7 @@ function pwbeInit() {
 
 	jQuery('#pwbe-show-filters-button').click(function() {
 		jQuery(this).css('display', 'none');
-		jQuery('#pwbe-hide-filters-button').css('display', 'block');
+		jQuery('#pwbe-hide-filters-button').css('display', 'inline');
 		jQuery('#pwbe-filters-help-container').css('display', 'inline-block');
 		jQuery('#pwbe-filters-form').css('display', 'block');
 		return false;
@@ -87,7 +86,7 @@ function pwbeInit() {
 
 	jQuery('#pwbe-hide-filters-button').click(function() {
 		jQuery(this).css('display', 'none');
-		jQuery('#pwbe-show-filters-button').css('display', 'block');
+		jQuery('#pwbe-show-filters-button').css('display', 'inline');
 		jQuery('#pwbe-filters-help-container').css('display', 'none');
 		jQuery('#pwbe-filters-form').css('display', 'none');
 		return false;
@@ -131,6 +130,45 @@ function pwbeInit() {
 	jQuery('#pwbe-filters-help-dismiss').click(function() {
 		jQuery.post(ajaxurl, {'action': 'pwbe_options', 'option_name': 'pwbe_help_minimize_filter_help', 'option_value': 'true'});
 		jQuery('#pwbe-filters-help-container').css('display', 'none');
+	});
+
+	jQuery('.pwbe-social-link').click(function() {
+		var logoImage = 'https://www.pimwick.com/wp-content/uploads/2016/09/logo-large.png';
+		var title = 'PW WooCommerce Bulk Edit';
+		var url = 'https://pimwick.com/pw-bulk-edit/';
+
+		switch(jQuery(this).attr('data-site')) {
+			case 'facebook':
+				redirect = 'http://www.facebook.com/sharer/sharer.php?picture=' + logoImage + '&u=' + url + '&title=' + title;
+			break;
+
+			case 'twitter':
+				redirect = 'http://twitter.com/intent/tweet?status=' + title + '+' + url;
+			break;
+
+			case 'google-plus':
+				redirect = 'https://plus.google.com/share?url=' + url;
+			break;
+
+			case 'reddit':
+				redirect = 'http://www.reddit.com/submit?url=' + url + '&title=' + title;
+			break;
+
+			case 'tumblr':
+				redirect = 'http://www.tumblr.com/share?v=3&u=' + url + '&t=' + title;
+			break;
+
+			case 'pinterest':
+				redirect = 'http://pinterest.com/pin/create/bookmarklet/?media=' + logoImage + '&url=' + url + '&is_video=false&description=' + title;
+			break;
+		}
+
+		var win = window.open(redirect, '_blank');
+		if (win) {
+			win.focus();
+		} else {
+			window.location.href = redirect;
+		}
 	});
 
 	jQuery('.pwbe-intro').css('display', 'none');

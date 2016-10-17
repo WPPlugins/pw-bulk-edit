@@ -1,11 +1,14 @@
 <div class="pwbe-filter">
 	<?php include( 'activation.php' ); ?>
 	<div class="pwbe-filter-container">
-		<div class="pwbe-filter-visibility-toggle">
-			<span id="pwbe-hide-filters-button" class="pwbe-link" title="Hide Filters"><i class="fa fa-eye-slash fa-fw" aria-hidden="true"></i></span>
-			<span id="pwbe-show-filters-button" class="pwbe-link" title="Show Filters"><i class="fa fa-eye fa-fw" aria-hidden="true"></i></span>
-		</div>
+		<span class="pwbe-filter-toolbar-right">
+			<a href="<?php echo $help_url; ?>" target="_blank" class="pwbe-link pwbe-help-link"><i class="fa fa-fw fa-life-ring pwbe-link"></i> Help</a>
+		</span>
 		<div class="pwbe-filter-form">
+			<div class="pwbe-filter-toolbar pwbe-pull-right">
+				<span id="pwbe-hide-filters-button" class="pwbe-link pwbe-filter-toolbar-button pwbe-hidden" title="Hide Filters"><i class="fa fa-eye-slash fa-fw" aria-hidden="true"></i> Hide Filters</span>
+				<span id="pwbe-show-filters-button" class="pwbe-link pwbe-filter-toolbar-button pwbe-hidden" title="Show Filters"><i class="fa fa-eye fa-fw" aria-hidden="true"></i> Show Filters</span>
+			</div>
 			<form id="pwbe-filters-form">
 				<input type="hidden" id="pwbe-order-by" name="order_by" value="post_title" />
 				<input type="hidden" id="pwbe-order-by-desc" name="order_by_desc" value="" />
@@ -25,6 +28,7 @@
 				</div>
 
 				<button type="submit" id="pwbe-search-button" class="button"><i class="fa fa-search" aria-hidden="true"></i> Search</button>
+
 			</form>
 		</div>
 	</div>

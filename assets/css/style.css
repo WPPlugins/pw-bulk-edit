@@ -40,6 +40,7 @@
 .pwbe-filter-form {
 	display: block;
 	min-width: 820px;
+	min-height: 1.25em;
 	background-color: #0085BA;
 	border-radius: 5px;
 	padding: 10px 20px 15px 20px;
@@ -55,9 +56,12 @@
 	cursor: pointer;
 }
 
+.pwbe-help-link {
+	vertical-align: middle;
+}
+
 .pwbe-filter-link {
 	color: #F1F1F1;
-	vertical-align: middle;
 	text-decoration: none;
 	text-shadow: 0 -1px 1px #006799,
 		1px 0 1px #006799,
@@ -70,11 +74,14 @@
 	cursor: pointer;
 }
 
-.pwbe-filter-visibility-toggle {
+.pwbe-filter-toolbar-right {
 	float: right;
 	margin-top: -23px;
 	padding-right: 10px;
-	display: none;
+}
+
+.pwbe-filter-toolbar-button {
+	vertical-align: middle;
 }
 
 .pwbe-filter-select {
@@ -283,6 +290,7 @@
 	white-space: nowrap;
 	overflow: hidden;
 	text-overflow: ellipsis;
+	margin-left: 10px;
 }
 
 .pwbe-temporary-editor-container {
@@ -302,6 +310,7 @@
 
 .pwbe-header {
 	cursor: pointer;
+	margin-left: 10px;
 }
 
 .pwbe-field-changed {

@@ -27,6 +27,8 @@ final class PWBE_Save_Products {
 
 		$columns = PWBE_SQL_Builder::get_product_columns();
 
+		$prices_altered = [];
+
 		foreach( $products as $product ) {
 			$table = $this->get_table_name( $columns, $product['field'] );
 
@@ -39,6 +41,49 @@ final class PWBE_Save_Products {
 				} else {
 					update_metadata( 'post', $product['post_id'], $product['field'], $product['value'] );
 				}
+
+				// Keep track of any products whose prices or sale dates have changed. We'll need to reprocess them.
+				if ( '_regular_price' == $product['field'] && !in_array( $product['post_id'], $prices_altered ) ) {
+					$prices_altered[] = $product['post_id'];
+				}
+			}
+		}
+
+		if ( !empty( $prices_altered ) ) {
+			//
+			// Ensure product price is accurate for any changed prices.
+			//
+			$placeholders = implode( ', ', array_fill( 0, count( $prices_altered ), '%d' ) );
+			$price_changes = $wpdb->get_results("
+				SELECT
+					DISTINCT
+					post.ID,
+					regular_price.meta_value AS _regular_price,
+					sale_price.meta_value AS _sale_price,
+					sale_price_dates_from.meta_value AS _sale_price_dates_from,
+					sale_price_dates_to.meta_value AS _sale_price_dates_to
+				FROM
+					{$wpdb->posts} AS post
+				LEFT JOIN
+					{$wpdb->postmeta} AS regular_price ON (regular_price.post_id = post.ID AND regular_price.meta_key = '_regular_price')
+				LEFT JOIN
+					{$wpdb->postmeta} AS sale_price ON (sale_price.post_id = post.ID AND sale_price.meta_key = '_sale_price')
+				LEFT JOIN
+					{$wpdb->postmeta} AS sale_price_dates_from ON (sale_price_dates_from.post_id = post.ID AND sale_price_dates_from.meta_key = '_sale_price_dates_from')
+				LEFT JOIN
+					{$wpdb->postmeta} AS sale_price_dates_to ON (sale_price_dates_to.post_id = post.ID AND sale_price_dates_to.meta_key = '_sale_price_dates_to')
+				WHERE
+					" . $wpdb->prepare( "post.ID IN ($placeholders) ", $prices_altered ) . "
+			");
+
+			foreach ( $price_changes as $product ) {
+				_wc_save_product_price(
+					$product->ID,
+					$product->_regular_price,
+					$product->_sale_price,
+					$product->_sale_price_dates_from ? date_i18n( 'Y-m-d', $product->_sale_price_dates_from ) : '',
+					$product->_sale_price_dates_to ? date_i18n( 'Y-m-d', $product->_sale_price_dates_to ) : ''
+				);
 			}
 		}
 	}

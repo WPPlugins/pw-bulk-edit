@@ -141,7 +141,15 @@ function pwbeSearchResults() {
 		if (jQuery(this).closest('.pwbe-field').hasClass('pwbe-field-readonly')) { return false; }
 
 		// Close out any open editors.
-		jQuery('.pwbe-field-edit-button-accept').click();
+		var valid = true;
+		jQuery('.pwbe-temporary-editor-container').each(function() {
+			if (!pwbeAcceptFieldEdit(jQuery(this))) {
+				valid = false;
+			}
+		});
+		if (!valid) {
+			return false;
+		}
 
 		var text = jQuery(this);
 		text.css('display', 'none');
@@ -209,16 +217,7 @@ function pwbeSearchResults() {
 		var acceptButton = jQuery('<div class="button button-secondary pwbe-field-edit-button pwbe-field-edit-button-accept" title="Accept changes"><i class="fa fa-check fa-fw pwbe-field-edit-button-accept-icon"></i></div>');
 		acceptButton.insertAfter(input);
 		acceptButton.click(function(e) {
-			cell.addClass('pwbe-results-table-td');
-			var hiddenInput = editorContainer.siblings('.pwbe-field-value');
-			var input = editorContainer.find('.pwbe-temporary-editor');
-			if (input.attr('type') == 'checkbox') {
-				var yesNo = input.prop('checked') ? 'yes' : 'no';
-				pwbeFieldUpdate(hiddenInput, yesNo);
-			} else {
-				pwbeFieldUpdate(hiddenInput, input.val());
-			}
-			pwbeCloseTemporaryEditor();
+			pwbeAcceptFieldEdit(editorContainer);
 			e.preventDefault();
 			return false;
 		});
@@ -255,11 +254,12 @@ function pwbeSearchResults() {
 			switch (e.keyCode) {
 				case 9: // Tab
 					var hiddenInput = editorContainer.siblings('.pwbe-field-value');
-					input.siblings('.pwbe-field-edit-button-accept').click();
-					if (e.shiftKey) {
-						pwbeFieldMove(hiddenInput, 'left');
-					} else {
-						pwbeFieldMove(hiddenInput, 'right');
+					if (pwbeAcceptFieldEdit(editorContainer)) {
+						if (e.shiftKey) {
+							pwbeFieldMove(hiddenInput, 'left');
+						} else {
+							pwbeFieldMove(hiddenInput, 'right');
+						}
 					}
 					handled = true;
 				break;
@@ -267,11 +267,12 @@ function pwbeSearchResults() {
 				case 13: // Enter
 					if (!input.is('textarea')) {
 						var hiddenInput = editorContainer.siblings('.pwbe-field-value');
-						input.siblings('.pwbe-field-edit-button-accept').click();
-						if (e.shiftKey) {
-							pwbeFieldMove(hiddenInput, 'up');
-						} else {
-							pwbeFieldMove(hiddenInput, 'down');
+						if (pwbeAcceptFieldEdit(editorContainer)) {
+							if (e.shiftKey) {
+								pwbeFieldMove(hiddenInput, 'up');
+							} else {
+								pwbeFieldMove(hiddenInput, 'down');
+							}
 						}
 						handled = true;
 					}
@@ -309,8 +310,16 @@ function pwbeSearchResults() {
 	});
 
 	jQuery('#pwbe-product-save-button').click(function(e) {
-		jQuery('.pwbe-field-edit-button-accept').click();
-		jQuery('#pwbe-results-form').submit();
+		var valid = true;
+		jQuery('.pwbe-temporary-editor-container').each(function() {
+			if (!pwbeAcceptFieldEdit(jQuery(this))) {
+				valid = false;
+			}
+		});
+		if (valid) {
+			jQuery('#pwbe-results-form').submit();
+		}
+
 		e.preventDefault();
 		return false;
 	});
@@ -354,6 +363,27 @@ function pwbeSearchResults() {
 		e.preventDefault();
 		return false;
 	});
+}
+
+function pwbeAcceptFieldEdit(editorContainer) {
+	var hiddenInput = editorContainer.siblings('.pwbe-field-value');
+	var input = editorContainer.find('.pwbe-temporary-editor');
+	var newValue = input.val();
+
+	if (input.attr('type') == 'checkbox') {
+		newValue = input.prop('checked') ? 'yes' : 'no';
+	}
+
+	var validationResult = pwbeFieldValidate(input, newValue);
+	if (validationResult == '') {
+		pwbeFieldUpdate(hiddenInput, newValue);
+		editorContainer.closest('.pwbe-td').addClass('pwbe-results-table-td');
+		pwbeCloseTemporaryEditor();
+		return true;
+	} else {
+		alert(validationResult);
+		return false;
+	}
 }
 
 function pwbeFieldMove(input, direction, sameElement) {
@@ -441,14 +471,19 @@ function pwbeBulkEditDialogApply() {
 			if (!productDiv.hasClass('pwbe-field-readonly')) {
 				var fieldInput = productDiv.children('.pwbe-field-value').first();
 				var oldValue = fieldInput.val();
+				var regularPrice = checkbox.closest('.pwbe-tr').find('.pwbe-field-_regular_price').children('.pwbe-field-value').first().val();
 
 				// Sale Price can be adjusted based on Regular Price.
 				if (salePriceRegularPriceSwitcharoo) {
-					oldValue = checkbox.closest('.pwbe-tr').find('.pwbe-field-_regular_price').children('.pwbe-field-value').first().val();
+					oldValue = regularPrice;
 				}
 
 				var newValue = window[func]('apply', oldValue);
 				if (newValue != fieldInput.val()) {
+					if (fieldName == '_sale_price' && newValue > regularPrice) {
+						// Don't allow sale price to be lower than the regular price.
+						newValue = regularPrice;
+					}
 					pwbeFieldUpdate(fieldInput, newValue);
 				}
 			}
@@ -473,20 +508,36 @@ function pwbeBulkEditDialogClose() {
 	window[func]('reset');
 }
 
-function pwbeFieldUpdate(field, value, skipHistory) {
+function pwbeFieldValidate(field, newValue) {
+	var oldValue = field.val();
+	var inputType = field.attr('data-input-type');
+	var fieldName = field.attr('data-field');
+
+	if (fieldName == '_sale_price') {
+		var regularPrice = field.closest('.pwbe-tr').find('.pwbe-field-_regular_price').children('.pwbe-field-value').first().val();
+		if (newValue > regularPrice) {
+			return 'Sale Price cannot be higher than the Regular Price.';
+		}
+		return '';
+	}
+
+	return '';
+}
+
+function pwbeFieldUpdate(field, newValue, skipHistory) {
 
 	var oldValue = field.val();
-	field.val(value);
+	field.val(newValue);
 
 	var inputType = field.attr('data-input-type');
 	var fieldName = field.attr('data-field');
-	var displayValue = value;
+	var displayValue = newValue;
 
 	switch (inputType) {
 		case 'select':
-			var dropdown = jQuery('.pwbe-dropdown-template-' + fieldName + ' option[value="' + value + '"]');
+			var dropdown = jQuery('.pwbe-dropdown-template-' + fieldName + ' option[value="' + newValue + '"]');
 			if (!dropdown || dropdown.length == 0) {
-				dropdown = jQuery('.pwbe-dropdown-template-attributes-' + fieldName + ' option[value="' + value + '"]');
+				dropdown = jQuery('.pwbe-dropdown-template-attributes-' + fieldName + ' option[value="' + newValue + '"]');
 			}
 			displayValue = dropdown.text();
 		break;
@@ -504,28 +555,28 @@ function pwbeFieldUpdate(field, value, skipHistory) {
 	parent.find('.pwbe-field-label').text(displayValue).css('display', 'block');
 
 	var originalValue = field.attr('data-original-value');
-	if (pwbeValueHasChanged(originalValue, value, inputType)) {
+	if (pwbeValueHasChanged(originalValue, newValue, inputType)) {
 		parent.addClass('pwbe-field-changed');
 
 		// We'll do special formatting for numbers and currency (higher/lower).
 		if (inputType == 'number' || inputType == 'currency') {
 			if (!originalValue) { originalValue = 0; }
 
-			if (parseFloat(value) > parseFloat(originalValue)) {
+			if (parseFloat(newValue) > parseFloat(originalValue)) {
 				parent.addClass('pwbe-field-changed-up');
-			} else if (parseFloat(value) < parseFloat(originalValue)) {
+			} else if (parseFloat(newValue) < parseFloat(originalValue)) {
 				parent.addClass('pwbe-field-changed-down');
 			}
 		}
 	}
 
 	if (skipHistory != true) {
-		if (pwbeValueHasChanged(oldValue, value, inputType)) {
+		if (pwbeValueHasChanged(oldValue, newValue, inputType)) {
 			var action = {
 				'action': 'field',
 				'field': field,
 				'oldValue': oldValue,
-				'newValue': value
+				'newValue': newValue
 			};
 
 			pwbeUndoHistory.push(action);
