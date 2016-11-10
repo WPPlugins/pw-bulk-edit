@@ -111,7 +111,20 @@ final class PWBE_SQL_Builder {
 		$products = $wpdb->get_results("
 			SELECT
 				DISTINCT
-				CASE WHEN variation.ID IS NOT NULL THEN 'variable_product' ELSE 'simple_product' END AS product_type,
+				(
+					SELECT
+						terms.slug
+					FROM
+						`wp_term_relationships` AS term_relationships
+					JOIN
+						`wp_term_taxonomy` AS term_taxonomy ON (term_taxonomy.term_taxonomy_id = term_relationships.term_taxonomy_id)
+					JOIN
+						`wp_terms` AS terms ON (terms.term_id = term_taxonomy.term_id)
+					WHERE
+						term_relationships.object_id = post.ID
+						AND term_taxonomy.taxonomy = 'product_type'
+					LIMIT 1
+				) AS product_type,
 				$common_fields
 			FROM
 				pwbe_products

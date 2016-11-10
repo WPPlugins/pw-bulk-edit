@@ -137,7 +137,7 @@ function pwbe_field( $product, $column ) {
 
 	// Some fields are always hidden.
 	switch ( $product->product_type ) {
-		case 'variable_product':
+		case 'variable':
 			if ( $visibility != 'parent' && $visibility != 'both' ) {
 				$readonly = 'pwbe-field-readonly';
 				$field_value = '';

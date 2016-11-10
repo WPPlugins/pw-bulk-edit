@@ -7,6 +7,7 @@
 			<li>Save and load filters</li>
 			<li>Bulk edit the Sale price</li>
 			<li>Bulk edit the Shipping Class</li>
+			<li>WooCommerce Brands support</li>
 			<li>Change the Sale price based on Regular price</li>
 			<li>Add/remove Categories</li>
 			<li>1 year of support</li>

@@ -5,7 +5,7 @@ Tags: woocommerce, products, utilities, tools, bulk, batch, mass, edit, bulk edi
 Requires at least: 4.5
 PHP Version: 5.6
 Tested up to: 4.7
-Stable tag: 1.5
+Stable tag: 1.6
 License: GPLv2 or later
 License URI: http://www.gnu.org/licenses/gpl-3.0.html
 
@@ -53,6 +53,7 @@ _PW Bulk Edit Pro_ includes even more features for a fraction of the price of si
 * Save and load filters
 * Edit Categories
 * Edit Sale Price, Sale Start Date, and Sale End Date
+* Support for WooCommerce Brands plugin
 * Bulk change the Sale price based on Regular price
 * Edit the Shipping Class
 * 1 year of support
@@ -77,6 +78,12 @@ Buy the Pro Version for only $20
 
 == Changelog ==
 
+= 1.6 =
+* Added support for the WooCommerce Subscriptions plugin!
+* Pro version includes support for the WooCommerce Brands plugin.
+* Admin-level access is no longer required. Now works for any user with the Shop Manager role (or greater).
+* Small bugfixes.
+
 = 1.5 =
 * Fixed an issue with Price not updating sometimes. Added social share buttons.
 
@@ -96,6 +103,12 @@ Buy the Pro Version for only $20
 * Initial version
 
 == Upgrade Notice ==
+
+= 1.6 =
+* Added support for the WooCommerce Subscriptions plugin!
+* Pro version includes support for the WooCommerce Brands plugin.
+* Admin-level access is no longer required. Now works for any user with the Shop Manager role (or greater).
+* Small bugfixes.
 
 = 1.5 =
 * Fixed an issue with Price not updating sometimes. Added social share buttons.

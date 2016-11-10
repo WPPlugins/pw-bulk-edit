@@ -42,8 +42,14 @@ final class PWBE_Save_Products {
 					update_metadata( 'post', $product['post_id'], $product['field'], $product['value'] );
 				}
 
+				if ( $product['field'] == '_regular_price' ) {
+					if ( strpos($product['product_type'], 'subscription') !== false ) {
+						update_metadata( 'post', $product['post_id'], '_subscription_price', $product['value'] );
+					}
+				}
+
 				// Keep track of any products whose prices or sale dates have changed. We'll need to reprocess them.
-				if ( '_regular_price' == $product['field'] && !in_array( $product['post_id'], $prices_altered ) ) {
+				if ( !in_array( $product['post_id'], $prices_altered ) ) {
 					$prices_altered[] = $product['post_id'];
 				}
 			}

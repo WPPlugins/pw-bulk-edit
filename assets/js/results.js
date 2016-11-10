@@ -106,6 +106,7 @@ function pwbeSearchResults() {
 
 			products.push({
 				'post_id': input.attr('data-post-id'),
+				'product_type': input.attr('data-product-type'),
 				'field': input.attr('data-field'),
 				'value': input.val(),
 			});
@@ -182,7 +183,7 @@ function pwbeSearchResults() {
 			break;
 
 			case 'select':
-				input = jQuery('<select style="max-width: 300px;"></select>');
+				input = jQuery('<select style="width: 300px;"></select>');
 				jQuery('.pwbe-dropdown-template-' + fieldName + ' option, .pwbe-dropdown-template-attributes-' + fieldName + ' option').clone().appendTo(input);
 				input.val(hiddenInput.val());
 			break;
@@ -202,15 +203,10 @@ function pwbeSearchResults() {
 
 		// Hide unavailable options (selects).
 		if (input.prop('type') == 'select-one' || input.prop('type') == 'select-multiple') {
-			switch (productType) {
-				case 'simple_product':
-				case 'variable_product':
-					input.find('.pwbe-dropdown-visibility-variation').css('display', 'none');
-				break;
-
-				case 'variation':
-					input.find('.pwbe-dropdown-visibility-parent').css('display', 'none');
-				break;
+			if (productType == 'variation') {
+				input.find('.pwbe-dropdown-visibility-parent').css('display', 'none');
+			} else {
+				input.find('.pwbe-dropdown-visibility-variation').css('display', 'none');
 			}
 		}
 
