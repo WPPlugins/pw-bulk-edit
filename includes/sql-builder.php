@@ -115,11 +115,11 @@ final class PWBE_SQL_Builder {
 					SELECT
 						terms.slug
 					FROM
-						`wp_term_relationships` AS term_relationships
+						`{$wpdb->term_relationships}` AS term_relationships
 					JOIN
-						`wp_term_taxonomy` AS term_taxonomy ON (term_taxonomy.term_taxonomy_id = term_relationships.term_taxonomy_id)
+						`{$wpdb->term_taxonomy}` AS term_taxonomy ON (term_taxonomy.term_taxonomy_id = term_relationships.term_taxonomy_id)
 					JOIN
-						`wp_terms` AS terms ON (terms.term_id = term_taxonomy.term_id)
+						`{$wpdb->terms}` AS terms ON (terms.term_id = term_taxonomy.term_id)
 					WHERE
 						term_relationships.object_id = post.ID
 						AND term_taxonomy.taxonomy = 'product_type'
