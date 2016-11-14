@@ -253,45 +253,47 @@ final class PWBE_SQL_Builder {
 			);
 		}
 
-		$product_columns[] = array(
-			'name' => 'Manage Stock',
-			'type' => 'checkbox',
-			'table' => 'meta',
-			'field' => '_manage_stock',
-			'readonly' => 'false',
-			'visibility' => 'both',
-			'sortable' => 'true'
-		);
+		if ( 'yes' === get_option( 'woocommerce_manage_stock' ) ) {
+			$product_columns[] = array(
+				'name' => 'Manage Stock',
+				'type' => 'checkbox',
+				'table' => 'meta',
+				'field' => '_manage_stock',
+				'readonly' => 'false',
+				'visibility' => 'both',
+				'sortable' => 'true'
+			);
 
-		$product_columns[] = array(
-			'name' => 'Stock Quantity',
-			'type' => 'number',
-			'table' => 'meta',
-			'field' => '_stock',
-			'readonly' => 'false',
-			'visibility' => 'both',
-			'sortable' => 'true'
-		);
+			$product_columns[] = array(
+				'name' => 'Stock Quantity',
+				'type' => 'number',
+				'table' => 'meta',
+				'field' => '_stock',
+				'readonly' => 'false',
+				'visibility' => 'both',
+				'sortable' => 'true'
+			);
 
-		$product_columns[] = array(
-			'name' => 'Allow Backorders?',
-			'type' => 'select',
-			'table' => 'meta',
-			'field' => '_backorders',
-			'readonly' => 'false',
-			'visibility' => 'parent',
-			'sortable' => 'true'
-		);
+			$product_columns[] = array(
+				'name' => 'Allow Backorders?',
+				'type' => 'select',
+				'table' => 'meta',
+				'field' => '_backorders',
+				'readonly' => 'false',
+				'visibility' => 'parent',
+				'sortable' => 'true'
+			);
 
-		$product_columns[] = array(
-			'name' => 'Stock Status',
-			'type' => 'select',
-			'table' => 'meta',
-			'field' => '_stock_status',
-			'readonly' => 'false',
-			'visibility' => 'variation',
-			'sortable' => 'true'
-		);
+			$product_columns[] = array(
+				'name' => 'Stock Status',
+				'type' => 'select',
+				'table' => 'meta',
+				'field' => '_stock_status',
+				'readonly' => 'false',
+				'visibility' => 'variation',
+				'sortable' => 'true'
+			);
+		}
 
 		$product_columns[] = array(
 			'name' => 'Catalog Visibility',

@@ -106,6 +106,7 @@ function pwbeSearchResults() {
 
 			products.push({
 				'post_id': input.attr('data-post-id'),
+				'parent_post_id': input.attr('data-parent-post-id'),
 				'product_type': input.attr('data-product-type'),
 				'field': input.attr('data-field'),
 				'value': input.val(),

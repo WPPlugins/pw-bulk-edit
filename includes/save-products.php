@@ -27,7 +27,7 @@ final class PWBE_Save_Products {
 
 		$columns = PWBE_SQL_Builder::get_product_columns();
 
-		$prices_altered = [];
+		$full_update_product_ids = [];
 
 		foreach( $products as $product ) {
 			$table = $this->get_table_name( $columns, $product['field'] );
@@ -49,17 +49,26 @@ final class PWBE_Save_Products {
 				}
 
 				// Keep track of any products whose prices or sale dates have changed. We'll need to reprocess them.
-				if ( !in_array( $product['post_id'], $prices_altered ) ) {
-					$prices_altered[] = $product['post_id'];
+				if ( in_array( $product['field'], [ '_regular_price', '_sale_price', '_sale_price_dates_from', '_sale_price_dates_to'] ) ) {
+					if ( !in_array( $product['post_id'], $full_update_product_ids ) ) {
+						$full_update_product_ids[] = $product['post_id'];
+					}
 				}
 			}
+
+			if ( $product['post_id'] != $product['parent_post_id'] ) {
+				WC_Product_Variable::sync( $product['parent_post_id'] );
+				WC_Product_Variable::sync_stock_status( $product['parent_post_id'] );
+			}
+
+			wc_delete_product_transients( $product['post_id'] );
 		}
 
-		if ( !empty( $prices_altered ) ) {
+		if ( !empty( $full_update_product_ids ) ) {
 			//
 			// Ensure product price is accurate for any changed prices.
 			//
-			$placeholders = implode( ', ', array_fill( 0, count( $prices_altered ), '%d' ) );
+			$placeholders = implode( ', ', array_fill( 0, count( $full_update_product_ids ), '%d' ) );
 			$price_changes = $wpdb->get_results("
 				SELECT
 					DISTINCT
@@ -79,7 +88,7 @@ final class PWBE_Save_Products {
 				LEFT JOIN
 					{$wpdb->postmeta} AS sale_price_dates_to ON (sale_price_dates_to.post_id = post.ID AND sale_price_dates_to.meta_key = '_sale_price_dates_to')
 				WHERE
-					" . $wpdb->prepare( "post.ID IN ($placeholders) ", $prices_altered ) . "
+					" . $wpdb->prepare( "post.ID IN ($placeholders) ", $full_update_product_ids ) . "
 			");
 
 			foreach ( $price_changes as $product ) {
