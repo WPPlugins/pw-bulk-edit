@@ -5,7 +5,7 @@ Tags: woocommerce, products, utilities, tools, bulk, batch, mass, edit, bulk edi
 Requires at least: 4.5
 PHP Version: 5.6
 Tested up to: 4.7
-Stable tag: 1.8
+Stable tag: 1.9
 License: GPLv2 or later
 License URI: http://www.gnu.org/licenses/gpl-3.0.html
 
@@ -78,8 +78,13 @@ Buy the Pro Version for only $20
 
 == Changelog ==
 
-= 1.7 =
+= 1.9 =
+* Allow whole number prices to be bulk updated to decimal values (for example, $4 can be changed to $4.50).
+
+= 1.8 =
 * Fixed an issue that prevented variations from updating due to caching.
+
+= 1.7 =
 * Stock fields no longer appear if you don't have the Manage Stock option enabled in WooCommerce.
 
 = 1.6 =
@@ -108,8 +113,13 @@ Buy the Pro Version for only $20
 
 == Upgrade Notice ==
 
-= 1.7 =
+= 1.9 =
+* Allow whole number prices to be bulk updated to decimal values (for example, $4 can be changed to $4.50).
+
+= 1.8 =
 * Fixed an issue that prevented variations from updating due to caching.
+
+= 1.7 =
 * Stock fields no longer appear if you don't have the Manage Stock option enabled in WooCommerce.
 
 = 1.6 =

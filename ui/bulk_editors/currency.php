@@ -105,6 +105,10 @@
 
 				if (oldValue) {
 					decimalPlaces = (oldValue.split('.')[1] || []).length;
+					if (decimalPlaces < 2) {
+						decimalPlaces = 2;
+					}
+
 					oldValue = parseFloat(oldValue);
 					newValue = oldValue;
 				}
