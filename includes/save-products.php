@@ -63,8 +63,8 @@ final class PWBE_Save_Products {
 
 			wc_delete_product_transients( $product['post_id'] );
 
-			if ( $product['post_id'] != $product['parent_id'] ) {
-				wc_delete_product_transients( $product['parent_id'] );
+			if ( $product['post_id'] != $product['parent_post_id'] ) {
+				wc_delete_product_transients( $product['parent_post_id'] );
 			}
 		}
 
