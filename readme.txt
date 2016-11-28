@@ -5,7 +5,7 @@ Tags: woocommerce, products, utilities, tools, bulk, batch, mass, edit, bulk edi
 Requires at least: 4.5
 PHP Version: 5.6
 Tested up to: 4.7
-Stable tag: 1.9
+Stable tag: 1.10
 License: GPLv2 or later
 License URI: http://www.gnu.org/licenses/gpl-3.0.html
 
@@ -78,6 +78,9 @@ Buy the Pro Version for only $20
 
 == Changelog ==
 
+= 1.10 =
+* Added the ability to clear price fields.
+
 = 1.9 =
 * Allow whole number prices to be bulk updated to decimal values (for example, $4 can be changed to $4.50).
 
@@ -112,6 +115,9 @@ Buy the Pro Version for only $20
 * Initial version
 
 == Upgrade Notice ==
+
+= 1.10 =
+* Added the ability to clear price fields.
 
 = 1.9 =
 * Allow whole number prices to be bulk updated to decimal values (for example, $4 can be changed to $4.50).

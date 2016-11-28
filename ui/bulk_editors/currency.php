@@ -5,6 +5,7 @@
 		<input type="radio" value="fixed-decrease" name="pwbe-bulkedit-currency-mode" id="pwbe-bulkedit-currency-mode-fixed-decrease" /> <label for="pwbe-bulkedit-currency-mode-fixed-decrease">Decrease by dollar amount</label><br />
 		<input type="radio" value="percentage-increase" name="pwbe-bulkedit-currency-mode" id="pwbe-bulkedit-currency-mode-percentage-increase" /> <label for="pwbe-bulkedit-currency-mode-percentage-increase">Increase by percentage</label><br />
 		<input type="radio" value="percentage-decrease" name="pwbe-bulkedit-currency-mode" id="pwbe-bulkedit-currency-mode-percentage-decrease" /> <label for="pwbe-bulkedit-currency-mode-percentage-decrease">Decrease by percentage</label><br />
+		<input type="radio" value="clear" name="pwbe-bulkedit-currency-mode" id="pwbe-bulkedit-currency-mode-clear" /> <label for="pwbe-bulkedit-currency-mode-clear">Clear value (set to n/a)</label><br />
 	</fieldset>
 	<div id="pwbe-bulkedit-details-container">
 		<div>
@@ -31,6 +32,10 @@
 			<div class="pwbe-bulkedit-details pwbe-bulkedit-details-percentage-decrease">
 				<label for="pwbe-bulkedit-percentage-decrease-amount">Decrease <span class="pwbe-bulkedit-field-name"></span> by the following percentage:</label><br />
 				<input type="number" step="0.01" id="pwbe-bulkedit-percentage-decrease-amount" name="pwbe-bulkedit-percentage-decrease-amount" />%
+			</div>
+
+			<div class="pwbe-bulkedit-details pwbe-bulkedit-details-clear">
+				<label for="pwbe-bulkedit-clear">Clear the value of <span class="pwbe-bulkedit-field-name"></span> and set it to empty (n/a).</label>
 			</div>
 
 			<p class="pwbe-bulkedit-editor-allow-negative-container">
@@ -142,6 +147,10 @@
 						if (decreasePercentage.val()) {
 							newValue = oldValue - (oldValue * parseFloat(decreasePercentage.val()) / 100.0);
 						}
+					break;
+
+					case 'clear':
+						return '';
 					break;
 				}
 

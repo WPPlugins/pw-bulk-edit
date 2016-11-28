@@ -37,23 +37,23 @@ final class PWBE_Save_Products {
 
 			} else if ( $table == 'meta' ) {
 				if ( $product['value'] == PW_Bulk_Edit::NULL ) {
-					delete_metadata( 'post', $product['post_id'], $product['field'] );
+					delete_post_meta( $product['post_id'], $product['field'] );
 				} else {
-					update_metadata( 'post', $product['post_id'], $product['field'], $product['value'] );
+					update_post_meta( $product['post_id'], $product['field'], $product['value'] );
 				}
 
 				if ( $product['field'] == '_regular_price' ) {
 					if ( strpos($product['product_type'], 'subscription') !== false ) {
-						update_metadata( 'post', $product['post_id'], '_subscription_price', $product['value'] );
+						update_post_meta( 'post', $product['post_id'], '_subscription_price', $product['value'] );
 					}
 				}
 
 				// Keep track of any products whose prices or sale dates have changed. We'll need to reprocess them.
-				if ( in_array( $product['field'], [ '_regular_price', '_sale_price', '_sale_price_dates_from', '_sale_price_dates_to'] ) ) {
+				//if ( in_array( $product['field'], [ '_regular_price', '_sale_price', '_sale_price_dates_from', '_sale_price_dates_to'] ) ) {
 					if ( !in_array( $product['post_id'], $full_update_product_ids ) ) {
 						$full_update_product_ids[] = $product['post_id'];
 					}
-				}
+				//}
 			}
 
 			if ( $product['post_id'] != $product['parent_post_id'] ) {
@@ -62,6 +62,10 @@ final class PWBE_Save_Products {
 			}
 
 			wc_delete_product_transients( $product['post_id'] );
+
+			if ( $product['post_id'] != $product['parent_id'] ) {
+				wc_delete_product_transients( $product['parent_id'] );
+			}
 		}
 
 		if ( !empty( $full_update_product_ids ) ) {
@@ -91,13 +95,13 @@ final class PWBE_Save_Products {
 					" . $wpdb->prepare( "post.ID IN ($placeholders) ", $full_update_product_ids ) . "
 			");
 
-			foreach ( $price_changes as $product ) {
+			foreach ( $price_changes as $pc ) {
 				_wc_save_product_price(
-					$product->ID,
-					$product->_regular_price,
-					$product->_sale_price,
-					$product->_sale_price_dates_from ? date_i18n( 'Y-m-d', $product->_sale_price_dates_from ) : '',
-					$product->_sale_price_dates_to ? date_i18n( 'Y-m-d', $product->_sale_price_dates_to ) : ''
+					$pc->ID,
+					$pc->_regular_price,
+					$pc->_sale_price,
+					$pc->_sale_price_dates_from ? date_i18n( 'Y-m-d', $pc->_sale_price_dates_from ) : '',
+					$pc->_sale_price_dates_to ? date_i18n( 'Y-m-d', $pc->_sale_price_dates_to ) : ''
 				);
 			}
 		}

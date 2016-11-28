@@ -353,6 +353,9 @@ function pwbeSearchResults() {
 				pwbeFieldUpdate(hiddenInput, originalValue, true);
 			}
 
+			pwbeUndoHistory.length = 0;
+			pwbeRedoHistory.length = 0;
+
 			pwbeProductButtonsEnableDisable();
 			jQuery('#pwbe-message').html('');
 		}
@@ -457,7 +460,7 @@ function pwbeBulkEditDialogApply() {
 	}
 
 	pwbeUndoHistory.push({'action': 'bulk_begin'});
-	pwbeRedoHistory = [];
+	pwbeRedoHistory.length = 0;
 
 	var checkboxes = jQuery('.pwbe-product-checkbox');
 	for (var i = 0, len = checkboxes.length; i < len; i++) {
@@ -577,7 +580,7 @@ function pwbeFieldUpdate(field, newValue, skipHistory) {
 			};
 
 			pwbeUndoHistory.push(action);
-			pwbeRedoHistory = [];
+			pwbeRedoHistory.length = 0;
 		}
 	}
 
@@ -654,9 +657,10 @@ function pwbeRedo(repeat) {
 }
 
 function pwbeProductButtonsEnableDisable() {
-	var isDirty = (jQuery('.pwbe-field-changed').length > 0);
+	var isDirty = (pwbeUndoHistory.length > 0 || pwbeRedoHistory.length > 0);
 	jQuery('.pwbe-results-buttons').find('button').prop('disabled', !isDirty);
 
+	jQuery('#pwbe-product-undo-button').prop('disabled', (pwbeUndoHistory.length == 0));
 	jQuery('#pwbe-product-redo-button').prop('disabled', (pwbeRedoHistory.length == 0));
 }
 
