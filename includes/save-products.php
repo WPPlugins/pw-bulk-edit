@@ -25,6 +25,8 @@ final class PWBE_Save_Products {
 	public function save( $products ) {
 		global $wpdb;
 
+		$wpdb->show_errors();
+
 		$columns = PWBE_SQL_Builder::get_product_columns();
 
 		$full_update_product_ids = [];
@@ -105,6 +107,8 @@ final class PWBE_Save_Products {
 				);
 			}
 		}
+
+		$wpdb->hide_errors();
 	}
 
 	function get_table_name( $columns, $field ) {
