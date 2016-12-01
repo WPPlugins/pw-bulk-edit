@@ -27,6 +27,8 @@ final class PWBE_SQL_Builder {
 	public function get_products( $post ) {
 		global $wpdb;
 
+		$wpdb->show_errors();
+
 		$common_fields = "
 			post.ID AS post_id,
 			post.post_content AS post_content,
@@ -44,6 +46,7 @@ final class PWBE_SQL_Builder {
 			parent.ID AS parent_post_id,
 			parent.post_title AS post_title
 		";
+		$common_fields = apply_filters( 'pwbe_common_fields', $common_fields );
 
 		$common_joins = "
 			LEFT JOIN
@@ -67,8 +70,10 @@ final class PWBE_SQL_Builder {
 			LEFT JOIN
 				{$wpdb->postmeta} AS visibility ON (visibility.post_id = post.ID AND visibility.meta_key = '_visibility')
 		";
+		$common_joins = apply_filters( 'pwbe_common_joins', $common_joins );
 
 		$common_where = $this->build_where_clause( '-0', $post['main_group_type'], $post );
+		$common_where = apply_filters( 'pwbe_common_where', $common_where );
 
 		$wpdb->query("DROP TABLE IF EXISTS pwbe_variations");
 		$wpdb->query("CREATE TEMPORARY TABLE pwbe_variations (post_id INT, parent_post_id INT)");
@@ -159,6 +164,10 @@ final class PWBE_SQL_Builder {
 			LIMIT
 				" . PWBE_SQL_Builder::MAX_RESULTS . "
 		");
+
+		$wpdb->hide_errors();
+
+		$products = apply_filters( 'pwbe_filter_products', $products );
 
 		return $products;
 	}

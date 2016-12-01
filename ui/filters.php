@@ -28,6 +28,7 @@
 				</div>
 
 				<button type="submit" id="pwbe-search-button" class="button"><i class="fa fa-search" aria-hidden="true"></i> Search</button>
+				<?php echo apply_filters( 'pwbe_html_after_search_button', '' ); ?>
 
 			</form>
 		</div>
