@@ -167,9 +167,7 @@ final class PWBE_SQL_Builder {
 
 		$wpdb->hide_errors();
 
-		$products = apply_filters( 'pwbe_filter_products', $products );
-
-		return $products;
+		return apply_filters( 'pwbe_filter_products', $products );
 	}
 
 	public static function get_filter_criteria() {
@@ -344,7 +342,7 @@ final class PWBE_SQL_Builder {
 			'sortable' => 'true'
 		);
 
-		return $product_columns;
+		return apply_filters( 'pwbe_product_columns', $product_columns );
 	}
 
 	private function build_where_clause( $suffix, $group_type, $fields ) {
@@ -384,53 +382,55 @@ final class PWBE_SQL_Builder {
 			switch ( $field_name ) {
 				case 'pwbe_and':
 				case 'pwbe_or':
-					$sql .= $this->build_where_clause( "$suffix-$row_index", $field_name, $fields );
+					$row_sql .= $this->build_where_clause( "$suffix-$row_index", $field_name, $fields );
 				break;
 
 				case 'categories':
 				case 'tags':
-					$sql .= $this->terms_search( 'terms.term_taxonomy_id', $filter_type, $field_value );
+					$row_sql .= $this->terms_search( 'terms.term_taxonomy_id', $filter_type, $field_value );
 				break;
 
 				case 'post_content':
-					$sql .= $this->string_search( 'parent.post_content', $filter_type, $field_value );
+					$row_sql .= $this->string_search( 'parent.post_content', $filter_type, $field_value );
 				break;
 
 				case 'post_title':
-					$sql .= $this->string_search( 'parent.post_title', $filter_type, $field_value );
+					$row_sql .= $this->string_search( 'parent.post_title', $filter_type, $field_value );
 				break;
 
 				case 'regular_price':
-					$sql .= $this->numeric_search( 'regular_price.meta_value', $filter_type, $field_value, $field_value2 );
+					$row_sql .= $this->numeric_search( 'regular_price.meta_value', $filter_type, $field_value, $field_value2 );
 				break;
 
 				case 'sale_price':
-					$sql .= $this->numeric_search( 'sale_price.meta_value', $filter_type, $field_value, $field_value2 );
+					$row_sql .= $this->numeric_search( 'sale_price.meta_value', $filter_type, $field_value, $field_value2 );
 				break;
 
 				case 'post_excerpt':
-					$sql .= $this->string_search( 'parent.post_exerpt', $filter_type, $field_value );
+					$row_sql .= $this->string_search( 'parent.post_exerpt', $filter_type, $field_value );
 				break;
 
 				case 'sku':
-					$sql .= $this->string_search( 'sku.meta_value', $filter_type, $field_value );
+					$row_sql .= $this->string_search( 'sku.meta_value', $filter_type, $field_value );
 				break;
 
 				default:
 					if ( substr( $field_name, 0, 3 ) == 'pa_' ) {
 
-						$sql .= $this->attributes_search( $field_name, $filter_type, $field_value );
+						$row_sql .= $this->attributes_search( $field_name, $filter_type, $field_value );
 
 					} else {
 						if ( $group_type == 'pwbe_and' ) {
-							$sql .= " 1 = 1 ";
+							$row_sql .= " 1 = 1 ";
 
 						} else if ( $group_type == 'pwbe_or' ) {
-							$sql .= " 1 != 1  ";
+							$row_sql .= " 1 != 1  ";
 						}
 					}
 				break;
 			}
+
+			$sql .= apply_filters( 'pwbe_where_clause', $row_sql, $field_name, $filter_type, $field_value, $field_value2, $group_type );
 
 			if ( $group_type == 'pwbe_and' ) {
 				$sql .= " AND ";
