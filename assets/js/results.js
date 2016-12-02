@@ -480,7 +480,7 @@ function pwbeBulkEditDialogApply() {
 
 				var newValue = window[func]('apply', oldValue);
 				if (newValue != fieldInput.val()) {
-					if (fieldName == '_sale_price' && newValue > regularPrice) {
+					if (fieldName == '_sale_price' && parseFloat(newValue) > parseFloat(regularPrice)) {
 						// Don't allow sale price to be lower than the regular price.
 						newValue = regularPrice;
 					}
