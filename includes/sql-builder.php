@@ -158,6 +158,20 @@ final class PWBE_SQL_Builder {
 			$common_joins
 			WHERE
 				post.post_type = 'product_variation'
+				AND (
+					SELECT
+						terms.slug
+					FROM
+						`{$wpdb->term_relationships}` AS term_relationships
+					JOIN
+						`{$wpdb->term_taxonomy}` AS term_taxonomy ON (term_taxonomy.term_taxonomy_id = term_relationships.term_taxonomy_id)
+					JOIN
+						`{$wpdb->terms}` AS terms ON (terms.term_id = term_taxonomy.term_id)
+					WHERE
+						term_relationships.object_id = post.post_parent
+						AND term_taxonomy.taxonomy = 'product_type'
+					LIMIT 1
+				) != 'simple'
 
 			ORDER BY
 				" . $this->build_order_by( $post ) . "
@@ -287,7 +301,7 @@ final class PWBE_SQL_Builder {
 				'table' => 'meta',
 				'field' => '_backorders',
 				'readonly' => 'false',
-				'visibility' => 'parent',
+				'visibility' => 'both',
 				'sortable' => 'true'
 			);
 
