@@ -32,6 +32,10 @@ final class PWBE_Save_Products {
 		$full_update_product_ids = [];
 
 		foreach( $products as $product ) {
+
+			// Reset the time limit for each product to give time to process everything.
+			set_time_limit( 60 );
+
 			$table = $this->get_table_name( $columns, $product['field'] );
 
 			if ( $table == 'post' ) {
@@ -98,6 +102,10 @@ final class PWBE_Save_Products {
 			");
 
 			foreach ( $price_changes as $pc ) {
+
+				// Reset the time limit for each product to give time to process everything.
+				set_time_limit( 60 );
+
 				_wc_save_product_price(
 					$pc->ID,
 					$pc->_regular_price,

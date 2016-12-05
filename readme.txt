@@ -5,7 +5,7 @@ Tags: woocommerce, products, utilities, tools, bulk, batch, mass, edit, bulk edi
 Requires at least: 4.5
 PHP Version: 5.6
 Tested up to: 4.7
-Stable tag: 1.16
+Stable tag: 1.17
 License: GPLv2 or later
 License URI: http://www.gnu.org/licenses/gpl-3.0.html
 
@@ -78,6 +78,9 @@ Buy the Pro Version for only $20
 
 == Changelog ==
 
+= 1.17 =
+* Increased timeout during save to prevent timeout errors when saving lots of products.
+
 = 1.16 =
 * Stock settings can be changed on variations now.
 
@@ -124,6 +127,9 @@ Buy the Pro Version for only $20
 * Initial version
 
 == Upgrade Notice ==
+
+= 1.17 =
+* Increased timeout during save to prevent timeout errors when saving lots of products.
 
 = 1.16 =
 * Stock settings can be changed on variations now.
