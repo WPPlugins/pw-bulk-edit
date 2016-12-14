@@ -3,7 +3,7 @@
 Plugin Name: PW WooCommerce Bulk Edit
 Plugin URI: http://www.pimwick.com/pw-bulk-edit/
 Description: PW WooCommerce Bulk Edit is a powerful way to update your WooCommerce product catalog. Finally, no more tedious clicking through countless pages making the same change to all products!
-Version: 1.18
+Version: 1.19
 Author: Pimwick, LLC
 Author URI: http://www.pimwick.com/pw-bulk-edit/
 */

@@ -116,6 +116,8 @@ final class PWBE_SQL_Builder {
 		// Set the time limit to a high value (3 hours = 10,800 seconds).
 		set_time_limit( 10800 );
 
+		$wpdb->query("SET SQL_BIG_SELECTS=1");
+
 		$products = $wpdb->get_results("
 			SELECT
 				DISTINCT
