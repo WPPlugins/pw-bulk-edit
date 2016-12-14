@@ -55,11 +55,11 @@ final class PWBE_Save_Products {
 				}
 
 				// Keep track of any products whose prices or sale dates have changed. We'll need to reprocess them.
-				//if ( in_array( $product['field'], [ '_regular_price', '_sale_price', '_sale_price_dates_from', '_sale_price_dates_to'] ) ) {
+				if ( in_array( $product['field'], [ '_regular_price', '_sale_price', '_sale_price_dates_from', '_sale_price_dates_to'] ) ) {
 					if ( !in_array( $product['post_id'], $full_update_product_ids ) ) {
 						$full_update_product_ids[] = $product['post_id'];
 					}
-				//}
+				}
 			}
 
 			if ( $product['post_id'] != $product['parent_post_id'] ) {
@@ -68,10 +68,6 @@ final class PWBE_Save_Products {
 			}
 
 			wc_delete_product_transients( $product['post_id'] );
-
-			if ( $product['post_id'] != $product['parent_post_id'] ) {
-				wc_delete_product_transients( $product['parent_post_id'] );
-			}
 		}
 
 		if ( !empty( $full_update_product_ids ) ) {

@@ -515,7 +515,7 @@ function pwbeFieldValidate(field, newValue) {
 
 	if (fieldName == '_sale_price') {
 		var regularPrice = field.closest('.pwbe-tr').find('.pwbe-field-_regular_price').children('.pwbe-field-value').first().val();
-		if (newValue > regularPrice) {
+		if (parseFloat(newValue) > parseFloat(regularPrice)) {
 			return 'Sale Price cannot be higher than the Regular Price.';
 		}
 		return '';
