@@ -401,49 +401,49 @@ final class PWBE_SQL_Builder {
 			switch ( $field_name ) {
 				case 'pwbe_and':
 				case 'pwbe_or':
-					$row_sql .= $this->build_where_clause( "$suffix-$row_index", $field_name, $fields );
+					$row_sql = $this->build_where_clause( "$suffix-$row_index", $field_name, $fields );
 				break;
 
 				case 'categories':
 				case 'tags':
-					$row_sql .= $this->terms_search( 'terms.term_taxonomy_id', $filter_type, $field_value );
+					$row_sql = $this->terms_search( 'terms.term_taxonomy_id', $filter_type, $field_value );
 				break;
 
 				case 'post_content':
-					$row_sql .= $this->string_search( 'parent.post_content', $filter_type, $field_value );
+					$row_sql = $this->string_search( 'parent.post_content', $filter_type, $field_value );
 				break;
 
 				case 'post_title':
-					$row_sql .= $this->string_search( 'parent.post_title', $filter_type, $field_value );
+					$row_sql = $this->string_search( 'parent.post_title', $filter_type, $field_value );
 				break;
 
 				case 'regular_price':
-					$row_sql .= $this->numeric_search( 'regular_price.meta_value', $filter_type, $field_value, $field_value2 );
+					$row_sql = $this->numeric_search( 'regular_price.meta_value', $filter_type, $field_value, $field_value2 );
 				break;
 
 				case 'sale_price':
-					$row_sql .= $this->numeric_search( 'sale_price.meta_value', $filter_type, $field_value, $field_value2 );
+					$row_sql = $this->numeric_search( 'sale_price.meta_value', $filter_type, $field_value, $field_value2 );
 				break;
 
 				case 'post_excerpt':
-					$row_sql .= $this->string_search( 'parent.post_exerpt', $filter_type, $field_value );
+					$row_sql = $this->string_search( 'parent.post_exerpt', $filter_type, $field_value );
 				break;
 
 				case 'sku':
-					$row_sql .= $this->string_search( 'sku.meta_value', $filter_type, $field_value );
+					$row_sql = $this->string_search( 'sku.meta_value', $filter_type, $field_value );
 				break;
 
 				default:
 					if ( substr( $field_name, 0, 3 ) == 'pa_' ) {
 
-						$row_sql .= $this->attributes_search( $field_name, $filter_type, $field_value );
+						$row_sql = $this->attributes_search( $field_name, $filter_type, $field_value );
 
 					} else {
 						if ( $group_type == 'pwbe_and' ) {
-							$row_sql .= " 1 = 1 ";
+							$row_sql = " 1 = 1 ";
 
 						} else if ( $group_type == 'pwbe_or' ) {
-							$row_sql .= " 1 != 1  ";
+							$row_sql = " 1 != 1  ";
 						}
 					}
 				break;
