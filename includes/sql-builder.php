@@ -75,6 +75,11 @@ final class PWBE_SQL_Builder {
 		$common_where = $this->build_where_clause( '-0', $post['main_group_type'], $post );
 		$common_where = apply_filters( 'pwbe_common_where', $common_where );
 
+		// Set the time limit to a high value (3 hours = 10,800 seconds).
+		set_time_limit( 10800 );
+
+		$wpdb->query("SET SQL_BIG_SELECTS=1");
+
 		$wpdb->query("DROP TABLE IF EXISTS pwbe_variations");
 		$wpdb->query("CREATE TEMPORARY TABLE pwbe_variations (post_id INT, parent_post_id INT)");
 		$wpdb->query("
@@ -112,11 +117,6 @@ final class PWBE_SQL_Builder {
 						OR post.ID IN (SELECT parent_post_id FROM pwbe_variations)
 					)
 		");
-
-		// Set the time limit to a high value (3 hours = 10,800 seconds).
-		set_time_limit( 10800 );
-
-		$wpdb->query("SET SQL_BIG_SELECTS=1");
 
 		$products = $wpdb->get_results("
 			SELECT

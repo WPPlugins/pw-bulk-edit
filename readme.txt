@@ -5,7 +5,7 @@ Tags: woocommerce, products, utilities, tools, bulk, batch, mass, edit, bulk edi
 Requires at least: 4.5
 PHP Version: 5.6
 Tested up to: 4.7
-Stable tag: 1.20
+Stable tag: 1.21
 License: GPLv2 or later
 License URI: http://www.gnu.org/licenses/gpl-3.0.html
 
@@ -13,15 +13,22 @@ PW WooCommerce Bulk Edit is a powerful way to update your WooCommerce product ca
 
 == Description ==
 
-PW WooCommerce Bulk Edit is a powerful way to update your WooCommerce product catalog.
-
-Finally, no more tedious clicking through countless pages! Make changes to your products at the same time with the power of PW Bulk Edit.
+PW WooCommerce Bulk Edit is a powerful way to update your WooCommerce product catalog. Finally, no more tedious clicking through countless pages! Make changes to your products at the same time with the power of PW Bulk Edit.
 
 Built with ease of use in mind, PW Bulk Edit is incredibly intuitive. Changes are visible and only applied when you are ready. Save your filters to make future updates a snap.
 
 Relax! You're in control of your WooCommerce product catalog with the power of PW Bulk Edit.
 
-_Modify a variety of product fields:_
+* **Live Preview** - Easily see what you about to change <strong>before</strong> you hit save. No more surprises!
+* Inline editing in addition to bulk editing
+* Safety net: you can undo changes before saving
+* Edit <strong>Variations</strong> just as quickly as simple products
+* Change prices by a dollar amount or a percentage
+* Search/replace text, append, prepend, or change capitalization
+* Wildcard searches
+* Keyboard navigation
+
+**Modify a variety of product fields:**
 
 * Product Name
 * Product Description
@@ -37,29 +44,18 @@ _Modify a variety of product fields:_
 * Featured
 * Status
 
-_Other features include:_
+**PW Bulk Edit Pro** includes even more features for a fraction of the price of similar products!
 
-* Easily see what you about to change <strong>before</strong> you hit save. No more surprises!
-* Inline editing in addition to bulk editing.
-* Safety net: you can undo changes before saving.
-* Edit <strong>Variations</strong> just as quickly as simple products.
-* Change prices by a dollar amount or a percentage.
-* Search/replace text, append, prepend, or change capitalization.
-* Wildcard searches.
-* Keyboard navigation.
-
-_PW Bulk Edit Pro_ includes even more features for a fraction of the price of similar products!
-
-* Save and load filters
-* Edit Categories
 * Edit Sale Price, Sale Start Date, and Sale End Date
-* Support for WooCommerce Brands plugin
 * Bulk change the Sale price based on Regular price
+* Edit Categories
 * Edit the Shipping Class
+* Save and load filters
+* Support for WooCommerce Brands plugin
 * 1 year of support
 * 1 year of upgrades
 
-Buy the Pro Version for only $20
+= Buy the Pro Version for only $20 here: https://pimwick.com/pw-bulk-edit =
 
 == Installation ==
 
@@ -77,6 +73,9 @@ Buy the Pro Version for only $20
 6. Preview all changes before saving. Price drops highlight in red to give you confidence in your changes!
 
 == Changelog ==
+
+= 1.21 =
+* Fixed a potential error for larger queries.
 
 = 1.20 =
 * Fixed an issue that can be caused by filtering on multiple fields.
@@ -137,6 +136,9 @@ Buy the Pro Version for only $20
 
 == Upgrade Notice ==
 
+= 1.21 =
+* Fixed a potential error for larger queries.
+
 = 1.20 =
 * Fixed an issue that can be caused by filtering on multiple fields.
 
@@ -190,3 +192,23 @@ Buy the Pro Version for only $20
 
 = 1.0 =
 Initial version
+
+== Frequently Asked Questions ==
+**How many products can this plugin modify at a time?**
+
+* This depends on your server. The plugin itself doesn't limit the number of items that can be changed at once.
+
+**What is included with the Pro version?**
+
+* Save and load filters
+* Edit Categories
+* Edit Sale Price, Sale Start Date, and Sale End Date
+* Support for WooCommerce Brands plugin
+* Bulk change the Sale price based on Regular price
+* Edit the Shipping Class
+* 1 year of support
+* 1 year of upgrades
+
+**Where can I get the Pro version?**
+
+* Buy the Pro Version for only $20 here: https://pimwick.com/pw-bulk-edit
