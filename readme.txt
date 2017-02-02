@@ -5,7 +5,7 @@ Tags: woocommerce, products, utilities, tools, bulk, batch, mass, edit, bulk edi
 Requires at least: 4.5
 PHP Version: 5.6
 Tested up to: 4.7
-Stable tag: 1.21
+Stable tag: 1.22
 License: GPLv2 or later
 License URI: http://www.gnu.org/licenses/gpl-3.0.html
 
@@ -13,11 +13,19 @@ PW WooCommerce Bulk Edit is a powerful way to update your WooCommerce product ca
 
 == Description ==
 
-PW WooCommerce Bulk Edit is a powerful way to update your WooCommerce product catalog. Finally, no more tedious clicking through countless pages! Make changes to your products at the same time with the power of PW Bulk Edit.
+PW WooCommerce Bulk Edit is a powerful way to update your WooCommerce product catalog.
 
-Built with ease of use in mind, PW Bulk Edit is incredibly intuitive. Changes are visible and only applied when you are ready. Save your filters to make future updates a snap.
+**Your time is priceless**<br>
+Finally, no more tedious clicking through countless pages! Make changes to your products at the same time with the power of PW WooCommerce Bulk Edit.
 
-Relax! You're in control of your WooCommerce product catalog with the power of PW Bulk Edit.
+**Product maintenance, evolved**<br>
+Incredibly intuitive, make changes in batches or individually. Shortcut controls mimic working in a spreadsheet. Save your filters with the Pro version to make future updates a snap.
+
+**Edit with confidence**<br>
+Changes are visible and only saved when you are ready. Price drops are highlighted red for mistake-free editing.
+
+**Relax!**<br>
+You're in control of your WooCommerce product catalog with the power of PW Bulk Edit.
 
 * **Live Preview** - Easily see what you about to change <strong>before</strong> you hit save. No more surprises!
 * Inline editing in addition to bulk editing
@@ -28,7 +36,19 @@ Relax! You're in control of your WooCommerce product catalog with the power of P
 * Wildcard searches
 * Keyboard navigation
 
-**Modify a variety of product fields:**
+> **The <a href="https://pimwick.com/pw-bulk-edit">Pro version</a> includes even more great features:**
+>
+> * Edit Sale Price, Sale Start Date, and Sale End Date
+> * Bulk change the Sale price based on Regular price
+> * Edit Categories
+> * Edit the Shipping Class
+> * Save and load filters
+> * Support for WooCommerce Brands plugin
+> * 1 year of support
+> * 1 year of upgrades
+> * <a href="https://pimwick.com/pw-bulk-edit"><strong>Get these amazing features and more for just $20</strong></a>
+
+**This WooCommerce bulk editor lets you modify a variety of product fields including:**
 
 * Product Name
 * Product Description
@@ -44,18 +64,6 @@ Relax! You're in control of your WooCommerce product catalog with the power of P
 * Featured
 * Status
 
-**PW Bulk Edit Pro** includes even more features for a fraction of the price of similar products!
-
-* Edit Sale Price, Sale Start Date, and Sale End Date
-* Bulk change the Sale price based on Regular price
-* Edit Categories
-* Edit the Shipping Class
-* Save and load filters
-* Support for WooCommerce Brands plugin
-* 1 year of support
-* 1 year of upgrades
-
-= Buy the Pro Version for only $20 here: https://pimwick.com/pw-bulk-edit =
 
 == Installation ==
 
@@ -73,6 +81,9 @@ Relax! You're in control of your WooCommerce product catalog with the power of P
 6. Preview all changes before saving. Price drops highlight in red to give you confidence in your changes!
 
 == Changelog ==
+
+= 1.22 =
+* Added a status update to the save process.
 
 = 1.21 =
 * Fixed a potential error for larger queries.
@@ -135,6 +146,9 @@ Relax! You're in control of your WooCommerce product catalog with the power of P
 * Initial version
 
 == Upgrade Notice ==
+
+= 1.22 =
+* Added a status update to the save process.
 
 = 1.21 =
 * Fixed a potential error for larger queries.

@@ -113,6 +113,8 @@ final class PWBE_Save_Products {
 		}
 
 		$wpdb->hide_errors();
+
+		return 'success';
 	}
 
 	function get_table_name( $columns, $field ) {

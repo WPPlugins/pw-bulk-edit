@@ -78,52 +78,6 @@ function pwbeSearchResults() {
 		return false;
 	});
 
-	jQuery('#pwbe-results-form').submit(function(e) {
-		var valid = true;
-		var fields = jQuery('.pwbe-filter-field');
-		for(var i = 0, len = fields.length; i < len; i++) {
-			var field = jQuery(fields[i]);
-			if ( field.is(':visible') && !field.val() ) {
-				field.closest('.pwbe-filter-row').find('.pwbe-filter-required').css('display', 'block');
-				valid = false;
-			} else {
-				field.closest('.pwbe-filter-row').find('.pwbe-filter-required').css('display', 'none');
-			}
-		}
-
-		if (!valid) {
-			return false;
-		}
-
-		jQuery('.pwbe-processing-message').text('Saving...');
-		jQuery('.pwbe-processing').css('display', 'block');
-		jQuery('#pwbe-results').html('');
-
-		var products = [];
-		var changedFields = jQuery(this).find('.pwbe-field-changed');
-		for(var x = 0, len2 = changedFields.length; x < len2; x++) {
-			var input = jQuery(changedFields[x]).find('input:first');
-
-			products.push({
-				'post_id': input.attr('data-post-id'),
-				'parent_post_id': input.attr('data-parent-post-id'),
-				'product_type': input.attr('data-product-type'),
-				'field': input.attr('data-field'),
-				'value': input.val(),
-			});
-		}
-
-		jQuery('body').css('cursor', 'wait');
-		jQuery.post(ajaxurl, { 'action': 'pwbe_save_products', 'products': products }, function(response) {
-			jQuery('#pwbe-filters-form').submit();
-			jQuery('#pwbe-message').html(response);
-			jQuery('body').css('cursor', 'default');
-		});
-
-		e.preventDefault();
-		return false;
-	});
-
 	jQuery('.pwbe-header').hover(
 		function() { jQuery(this).addClass('pwbe-thead-mouseover').prepend('<i class="fa fa-magic fa-fw pwbe-thead-mouseover-icon" aria-hidden="true"></i>'); },
 		function() { jQuery(this).removeClass('pwbe-thead-mouseover').find('.pwbe-thead-mouseover-icon').remove(); }
@@ -314,7 +268,7 @@ function pwbeSearchResults() {
 			}
 		});
 		if (valid) {
-			jQuery('#pwbe-results-form').submit();
+			pwbeSaveProducts();
 		}
 
 		e.preventDefault();
@@ -363,6 +317,64 @@ function pwbeSearchResults() {
 		e.preventDefault();
 		return false;
 	});
+}
+
+function pwbeSaveProducts() {
+	var valid = true;
+	var fields = jQuery('.pwbe-filter-field');
+	for(var i = 0, len = fields.length; i < len; i++) {
+		var field = jQuery(fields[i]);
+		if ( field.is(':visible') && !field.val() ) {
+			field.closest('.pwbe-filter-row').find('.pwbe-filter-required').css('display', 'block');
+			valid = false;
+		} else {
+			field.closest('.pwbe-filter-row').find('.pwbe-filter-required').css('display', 'none');
+		}
+	}
+
+	if (!valid) {
+		return false;
+	}
+
+	jQuery('body').css('cursor', 'wait');
+	jQuery('.pwbe-processing-message').text('Saving...');
+	jQuery('.pwbe-processing').css('display', 'block');
+	jQuery('#pwbe-results-container').css('display', 'none');
+
+	var changedFields = jQuery('.pwbe-field-changed');
+
+	// Start the saving loop
+	pwbeSaveProduct(0, changedFields);
+}
+
+function pwbeSaveProduct(index, fields) {
+	if (index < fields.length) {
+		var input = jQuery(fields[index]).find('input:first');
+
+		var products = [];
+		products.push({
+			'post_id': input.attr('data-post-id'),
+			'parent_post_id': input.attr('data-parent-post-id'),
+			'product_type': input.attr('data-product-type'),
+			'field': input.attr('data-field'),
+			'value': input.val(),
+		});
+
+		var percentage = (((index+1) / fields.length) * 100).toFixed(1);
+
+		jQuery('.pwbe-processing-message').text("Saving " + (index+1).toString() + " of " + fields.length.toString() + " (" + percentage + "%)");
+
+		jQuery.post(ajaxurl, { 'action': 'pwbe_save_products', 'products': products }, function(response) {
+			// Save the next product.
+			pwbeSaveProduct(index + 1, fields);
+		});
+
+	} else {
+		jQuery('.pwbe-field-changed').removeClass('pwbe-field-changed');
+		jQuery('#pwbe-filters-form').submit();
+		jQuery('.pwbe-saving-status').css('display', 'none');
+		jQuery('body').css('cursor', 'default');
+	}
 }
 
 function pwbeAcceptFieldEdit(editorContainer) {
