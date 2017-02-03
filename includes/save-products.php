@@ -29,7 +29,7 @@ final class PWBE_Save_Products {
 
 		$columns = PWBE_SQL_Builder::get_product_columns();
 
-		$full_update_product_ids = [];
+		$full_update_product_ids = array();
 
 		foreach( $products as $product ) {
 
@@ -39,7 +39,11 @@ final class PWBE_Save_Products {
 			$table = $this->get_table_name( $columns, $product['field'] );
 
 			if ( $table == 'post' ) {
-				$wpdb->query( $wpdb->prepare( "UPDATE {$wpdb->posts} SET $product[field] = %s WHERE ID = %d", $product['value'], $product['post_id'] ) );
+				$update_query = $wpdb->prepare( "UPDATE {$wpdb->posts} SET $product[field] = %s WHERE ID = %d", $product['value'], $product['post_id'] );
+				if ( $wpdb->last_error !== '' ) { $wpdb->print_error(); return 'failure'; }
+
+				$wpdb->query( $update_query );
+				if ( $wpdb->last_error !== '' ) { $wpdb->print_error(); return 'failure'; }
 
 			} else if ( $table == 'meta' ) {
 				if ( $product['value'] == PW_Bulk_Edit::NULL ) {
@@ -55,7 +59,7 @@ final class PWBE_Save_Products {
 				}
 
 				// Keep track of any products whose prices or sale dates have changed. We'll need to reprocess them.
-				if ( in_array( $product['field'], [ '_regular_price', '_sale_price', '_sale_price_dates_from', '_sale_price_dates_to'] ) ) {
+				if ( in_array( $product['field'], array( '_regular_price', '_sale_price', '_sale_price_dates_from', '_sale_price_dates_to' ) ) ) {
 					if ( !in_array( $product['post_id'], $full_update_product_ids ) ) {
 						$full_update_product_ids[] = $product['post_id'];
 					}
@@ -75,9 +79,11 @@ final class PWBE_Save_Products {
 			// Ensure product price is accurate for any changed prices.
 			//
 			$placeholders = implode( ', ', array_fill( 0, count( $full_update_product_ids ), '%d' ) );
+			$where_clause = $wpdb->prepare( "post.ID IN ($placeholders) ", $full_update_product_ids );
+			if ( $wpdb->last_error !== '' ) { $wpdb->print_error(); return 'failure'; }
+
 			$price_changes = $wpdb->get_results("
 				SELECT
-					DISTINCT
 					post.ID,
 					regular_price.meta_value AS _regular_price,
 					sale_price.meta_value AS _sale_price,
@@ -94,15 +100,12 @@ final class PWBE_Save_Products {
 				LEFT JOIN
 					{$wpdb->postmeta} AS sale_price_dates_to ON (sale_price_dates_to.post_id = post.ID AND sale_price_dates_to.meta_key = '_sale_price_dates_to')
 				WHERE
-					" . $wpdb->prepare( "post.ID IN ($placeholders) ", $full_update_product_ids ) . "
+					$where_clause
 			");
+			if ( $wpdb->last_error !== '' ) { $wpdb->print_error(); return 'failure'; }
 
 			foreach ( $price_changes as $pc ) {
-
-				// Reset the time limit for each product to give time to process everything.
-				set_time_limit( 60 );
-
-				_wc_save_product_price(
+				$this->save_product_price(
 					$pc->ID,
 					$pc->_regular_price,
 					$pc->_sale_price,
@@ -125,6 +128,43 @@ final class PWBE_Save_Products {
 		}
 
 		return null;
+	}
+
+	function save_product_price( $product_id, $regular_price, $sale_price = '', $date_from = '', $date_to = '' ) {
+		$product_id    = absint( $product_id );
+		$regular_price = wc_format_decimal( $regular_price );
+		$sale_price    = $sale_price === '' ? '' : wc_format_decimal( $sale_price );
+		$date_from     = wc_clean( $date_from );
+		$date_to       = wc_clean( $date_to );
+
+		update_post_meta( $product_id, '_regular_price', $regular_price );
+		update_post_meta( $product_id, '_sale_price', $sale_price );
+
+		// Save Dates
+		update_post_meta( $product_id, '_sale_price_dates_from', $date_from ? strtotime( $date_from ) : '' );
+		update_post_meta( $product_id, '_sale_price_dates_to', $date_to ? strtotime( $date_to ) : '' );
+
+		if ( $date_to && ! $date_from ) {
+			$date_from = strtotime( 'NOW', current_time( 'timestamp' ) );
+			update_post_meta( $product_id, '_sale_price_dates_from', $date_from );
+		}
+
+		// Update price if on sale
+		if ( '' !== $sale_price && '' === $date_to && '' === $date_from ) {
+			update_post_meta( $product_id, '_price', $sale_price );
+		} else {
+			update_post_meta( $product_id, '_price', $regular_price );
+		}
+
+		if ( '' !== $sale_price && $date_from && strtotime( $date_from ) < strtotime( 'NOW', current_time( 'timestamp' ) ) ) {
+			update_post_meta( $product_id, '_price', $sale_price );
+		}
+
+		if ( $date_to && strtotime( $date_to ) < strtotime( 'NOW', current_time( 'timestamp' ) ) ) {
+			update_post_meta( $product_id, '_price', $regular_price );
+			update_post_meta( $product_id, '_sale_price_dates_from', '' );
+			update_post_meta( $product_id, '_sale_price_dates_to', '' );
+		}
 	}
 }
 

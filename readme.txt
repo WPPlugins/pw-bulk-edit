@@ -5,7 +5,7 @@ Tags: woocommerce, products, utilities, tools, bulk, batch, mass, edit, bulk edi
 Requires at least: 4.5
 PHP Version: 5.6
 Tested up to: 4.7
-Stable tag: 1.22
+Stable tag: 1.23
 License: GPLv2 or later
 License URI: http://www.gnu.org/licenses/gpl-3.0.html
 
@@ -82,6 +82,9 @@ You're in control of your WooCommerce product catalog with the power of PW Bulk 
 
 == Changelog ==
 
+= 1.23 =
+* Changed how prices are saved internally.
+
 = 1.22 =
 * Added a status update to the save process.
 
@@ -146,6 +149,9 @@ You're in control of your WooCommerce product catalog with the power of PW Bulk 
 * Initial version
 
 == Upgrade Notice ==
+
+= 1.23 =
+* Changed how prices are saved internally.
 
 = 1.22 =
 * Added a status update to the save process.

@@ -121,8 +121,10 @@ function pwbe_field( $product, $column ) {
 				$select_options = $select_options['attributes'];
 			}
 
-			$field_value = htmlspecialchars( $field_value );
-			$display_value = htmlspecialchars( $select_options[$field][$field_value]['name'] );
+			if ( !empty( $field_value ) ) {
+				$field_value = htmlspecialchars( $field_value );
+				$display_value = htmlspecialchars( $select_options[$field][$field_value]['name'] );
+			}
 		break;
 
 		default:
@@ -130,8 +132,10 @@ function pwbe_field( $product, $column ) {
 				$display_value = 'n/a';
 			}
 
-			$field_value = htmlspecialchars( $field_value );
-			$display_value = htmlspecialchars( $display_value );
+			if ( !empty( $field_value ) ) {
+				$field_value = htmlspecialchars( $field_value );
+				$display_value = htmlspecialchars( $display_value );
+			}
 		break;
 	}
 

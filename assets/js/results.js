@@ -365,8 +365,13 @@ function pwbeSaveProduct(index, fields) {
 		jQuery('.pwbe-processing-message').text("Saving " + (index+1).toString() + " of " + fields.length.toString() + " (" + percentage + "%)");
 
 		jQuery.post(ajaxurl, { 'action': 'pwbe_save_products', 'products': products }, function(response) {
-			// Save the next product.
-			pwbeSaveProduct(index + 1, fields);
+			if (response == 'success') {
+				// Save the next product.
+				pwbeSaveProduct(index + 1, fields);
+			} else {
+				jQuery('body').css('cursor', 'default');
+				jQuery('.pwbe-processing-message').html(response);
+			}
 		});
 
 	} else {
