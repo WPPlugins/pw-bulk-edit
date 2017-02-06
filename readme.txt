@@ -5,7 +5,7 @@ Tags: woocommerce, products, utilities, tools, bulk, batch, mass, edit, bulk edi
 Requires at least: 4.5
 PHP Version: 5.6
 Tested up to: 4.7
-Stable tag: 1.23
+Stable tag: 1.24
 License: GPLv2 or later
 License URI: http://www.gnu.org/licenses/gpl-3.0.html
 
@@ -40,6 +40,7 @@ You're in control of your WooCommerce product catalog with the power of PW Bulk 
 >
 > * Edit Sale Price, Sale Start Date, and Sale End Date
 > * Bulk change the Sale price based on Regular price
+> * Filter by Status
 > * Edit Categories
 > * Edit the Shipping Class
 > * Save and load filters
@@ -81,6 +82,9 @@ You're in control of your WooCommerce product catalog with the power of PW Bulk 
 6. Preview all changes before saving. Price drops highlight in red to give you confidence in your changes!
 
 == Changelog ==
+
+= 1.24 =
+* Added matched record count. Statuses pulled from system rather than hard-coded with default statuses.
 
 = 1.23 =
 * Changed how prices are saved internally.
@@ -149,6 +153,9 @@ You're in control of your WooCommerce product catalog with the power of PW Bulk 
 * Initial version
 
 == Upgrade Notice ==
+
+= 1.24 =
+* Added matched record count. Statuses pulled from system rather than hard-coded with default statuses.
 
 = 1.23 =
 * Changed how prices are saved internally.

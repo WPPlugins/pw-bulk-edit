@@ -3,7 +3,7 @@
 Plugin Name: PW WooCommerce Bulk Edit
 Plugin URI: http://www.pimwick.com/pw-bulk-edit/
 Description: PW WooCommerce Bulk Edit is a powerful way to update your WooCommerce product catalog. Finally, no more tedious clicking through countless pages making the same change to all products!
-Version: 1.23
+Version: 1.24
 Author: Pimwick, LLC
 Author URI: http://www.pimwick.com/pw-bulk-edit/
 */
@@ -207,6 +207,7 @@ final class PW_Bulk_Edit {
 	public static function get_select_options() {
 		global $pwbe_select_options;
 		global $wpdb;
+		global $wp_post_statuses;
 
 		if ( !isset( $pwbe_select_options ) ) {
 
@@ -290,14 +291,12 @@ final class PW_Bulk_Edit {
 				$pwbe_select_options['_visibility'][$key]['visibility'] = 'parent';
 			}
 
-			$pwbe_select_options['post_status']['publish']['name'] = __( 'Published', 'woocommerce' );
-			$pwbe_select_options['post_status']['publish']['visibility'] = 'both';
-			$pwbe_select_options['post_status']['pending']['name'] = __( 'Pending', 'woocommerce' );
-			$pwbe_select_options['post_status']['pending']['visibility'] = 'both';
-			$pwbe_select_options['post_status']['draft']['name'] = __( 'Draft', 'woocommerce' );
-			$pwbe_select_options['post_status']['draft']['visibility'] = 'both';
-			$pwbe_select_options['post_status']['trash']['name'] = __( 'Trash', 'woocommerce' );
-			$pwbe_select_options['post_status']['trash']['visibility'] = 'both';
+			foreach ( $wp_post_statuses as $key => $post_status ) {
+				if ( '1' == $post_status->show_in_admin_status_list ) {
+					$pwbe_select_options['post_status'][$key]['name'] = $post_status->label;
+					$pwbe_select_options['post_status'][$key]['visibility'] = 'both';
+				}
+			}
 		}
 
 		return apply_filters( 'pwbe_select_options', $pwbe_select_options );

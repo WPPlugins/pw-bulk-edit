@@ -9,6 +9,7 @@
 			<button id="pwbe-product-undo-button" class="button button-secondary pwbe-product-undo-button" title="Undo" disabled="disabled"><i class='fa fa-undo fa-fw' aria-hidden='true'></i></button>
 			<button id="pwbe-product-redo-button" class="button button-secondary" title="Redo" disabled="disabled"><i class='fa fa-repeat fa-fw' aria-hidden='true'></i></button>
 			<button id="pwbe-product-discard-button" class="button pwbe-button-red" title="Discard All Changes" disabled="disabled"><i class='fa fa-refresh fa-fw' aria-hidden='true'></i></button>
+			<span><?php echo number_format( count( $products ) ); ?> records found</span>
 		</p>
 		<form id="pwbe-results-form">
 			<div class="pwbe-table pwbe-results-table">
@@ -121,7 +122,7 @@ function pwbe_field( $product, $column ) {
 				$select_options = $select_options['attributes'];
 			}
 
-			if ( !empty( $field_value ) ) {
+			if ( isset( $select_options[$field][$field_value] ) ) {
 				$field_value = htmlspecialchars( $field_value );
 				$display_value = htmlspecialchars( $select_options[$field][$field_value]['name'] );
 			}

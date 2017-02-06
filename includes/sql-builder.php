@@ -22,8 +22,6 @@ if ( ! class_exists( 'PWBE_SQL_Builder' ) ) :
 
 final class PWBE_SQL_Builder {
 
-	const MAX_RESULTS = 500000;
-
 	public function get_products( $post ) {
 		global $wpdb;
 
@@ -42,7 +40,7 @@ final class PWBE_SQL_Builder {
 			COALESCE(NULLIF(stock_status.meta_value, ''), 'instock') AS _stock_status,
 			COALESCE(NULLIF(visibility.meta_value, ''), '" . apply_filters( 'woocommerce_product_visibility_default' , 'visible' ) . "') AS _visibility,
 			COALESCE(NULLIF(featured.meta_value, ''), 'no') AS _featured,
-			post.post_status AS post_status,
+			parent.post_status AS post_status,
 			parent.ID AS parent_post_id,
 			parent.post_title AS post_title
 		";
@@ -180,8 +178,6 @@ final class PWBE_SQL_Builder {
 
 			ORDER BY
 				" . $this->build_order_by( $post ) . "
-			LIMIT
-				" . PWBE_SQL_Builder::MAX_RESULTS . "
 		");
 
 		$wpdb->hide_errors();
