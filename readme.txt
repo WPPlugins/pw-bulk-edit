@@ -1,22 +1,44 @@
 === PW WooCommerce Bulk Edit ===
 Contributors: pimwick
-Donate link: https://www.pimwick.com/pw-bulk-edit/
-Tags: woocommerce, products, utilities, tools, bulk, batch, mass, edit, bulk edit, multiple, sale price, sale, price, pimwick
+Donate link: https://paypal.me/pimwick
+Tags: bulk edit, bulk editor, product editor, variations, prices
 Requires at least: 4.5
-PHP Version: 5.6
-Tested up to: 4.7
-Stable tag: 1.24
+Tested up to: 7.1
+Requires PHP: 7.4
+Stable tag: 2.147
 License: GPLv2 or later
 License URI: http://www.gnu.org/licenses/gpl-3.0.html
 
-PW WooCommerce Bulk Edit is a powerful way to update your WooCommerce product catalog. Finally, no more tedious clicking through countless pages!
+Bulk edit WooCommerce products, prices, stock and variations in one fast screen. Preview every change before you save.
 
 == Description ==
 
-PW WooCommerce Bulk Edit is a powerful way to update your WooCommerce product catalog.
+PW WooCommerce Bulk Edit is a WooCommerce bulk editor for products, prices, stock and variations. Filter the products you want, change them all at once, and see every change before you save.
+
+* **Live Preview** - See what you're about to change <strong>before</strong> you hit save. No more surprises!
+* Inline editing in addition to bulk editing
+* Safety net: you can undo changes before saving
+* Edit <strong>Variations</strong> just as quickly as simple products
+* Change prices by a specific amount or a percentage
+* Search/replace text, append, prepend, or change capitalization
+* Wildcard searches
+* Keyboard navigation
+* Compatible with WooCommerce High Performance Order Storage
+
+> **The <a href="https://www.pimwick.com/pw-bulk-edit/">Pro version</a> includes even more great features:**
+>
+> * Edit so many more fields such as Categories, Sale Prices, Dates, and more! <a href="https://www.pimwick.com/pw-bulk-edit/">Click here to see the full list.</a>
+> * Set or clear product images in bulk
+> * Create new Variations
+> * Modify selected Attributes
+> * Bulk change the Sale Price based on Regular Price
+> * Additional Filter options like "Is Empty" and "Is Not Empty"
+> * Save and load filters
+> * Use the power of Regular Expressions for searching and replacing text values
+> * Support for other plugins like WooCommerce Brands, MultiVendorX, YITH Multi Vendor, and Dokan Multi Vendor Marketplace!
 
 **Your time is priceless**<br>
-Finally, no more tedious clicking through countless pages! Make changes to your products at the same time with the power of PW WooCommerce Bulk Edit.
+Finally, no more tedious clicking through countless pages! Make changes to your products at the same time.
 
 **Product maintenance, evolved**<br>
 Incredibly intuitive, make changes in batches or individually. Shortcut controls mimic working in a spreadsheet. Save your filters with the Pro version to make future updates a snap.
@@ -25,29 +47,7 @@ Incredibly intuitive, make changes in batches or individually. Shortcut controls
 Changes are visible and only saved when you are ready. Price drops are highlighted red for mistake-free editing.
 
 **Relax!**<br>
-You're in control of your WooCommerce product catalog with the power of PW Bulk Edit.
-
-* **Live Preview** - Easily see what you about to change <strong>before</strong> you hit save. No more surprises!
-* Inline editing in addition to bulk editing
-* Safety net: you can undo changes before saving
-* Edit <strong>Variations</strong> just as quickly as simple products
-* Change prices by a dollar amount or a percentage
-* Search/replace text, append, prepend, or change capitalization
-* Wildcard searches
-* Keyboard navigation
-
-> **The <a href="https://pimwick.com/pw-bulk-edit">Pro version</a> includes even more great features:**
->
-> * Edit Sale Price, Sale Start Date, and Sale End Date
-> * Bulk change the Sale price based on Regular price
-> * Filter by Status
-> * Edit Categories
-> * Edit the Shipping Class
-> * Save and load filters
-> * Support for WooCommerce Brands plugin
-> * 1 year of support
-> * 1 year of upgrades
-> * <a href="https://pimwick.com/pw-bulk-edit"><strong>Get these amazing features and more for just $20</strong></a>
+You're in control of your WooCommerce product catalog with the power of PW WooCommerce Bulk Edit.
 
 **This WooCommerce bulk editor lets you modify a variety of product fields including:**
 
@@ -74,168 +74,83 @@ You're in control of your WooCommerce product catalog with the power of PW Bulk 
 
 == Screenshots ==
 
-1. PW Bulk Edit is so easy to use!
-2. Powerful bulk editing for WooCommerce products.
-3. Pro level features at a fraction of the price of the competition.
-4. Complex filtering has been simplified to give you ultimate flexibility and control.
-5. Inline editing, with keyboard navigation.
-6. Preview all changes before saving. Price drops highlight in red to give you confidence in your changes!
+1. Preview all changes before saving. Price drops highlight in red to give you confidence in your changes!
+2. Inline editing, with keyboard navigation.
+3. Complex filtering has been simplified to give you ultimate flexibility and control.
+4. Powerful bulk editing for WooCommerce products.
+5. Pro level features at a fraction of the price of the competition.
+6. PW WooCommerce Bulk Edit is so easy to use!
 
 == Changelog ==
 
-= 1.24 =
-* Added matched record count. Statuses pulled from system rather than hard-coded with default statuses.
+= 2.147 =
+* Bug fixes and other enhancements.
 
-= 1.23 =
-* Changed how prices are saved internally.
+= 2.146 =
+* Confirmed compatibility with WooCommerce 11.3.
 
-= 1.22 =
-* Added a status update to the save process.
+= 2.145 =
+* Tweaks to README.txt
 
-= 1.21 =
-* Fixed a potential error for larger queries.
+= 2.144 =
+* CSS update for column menu.
 
-= 1.20 =
-* Fixed an issue that can be caused by filtering on multiple fields.
+= 2.143 =
+* Update to use Font Awesome Free 7.3.1.
 
-= 1.19 =
-* Updated SQL statement to allow for larger result sets to be processed during filtering.
+= 2.142 =
+* Confirmed compatibility with WordPress 7.1.
 
-= 1.18 =
-* Reduce extra calls to clearing transients.
+= 2.141 =
+* Confirmed compatibility with WordPress 7.0. Additional updates for WordPress 7.0. Other bug fixes.
 
-= 1.17 =
-* Increased timeout during save to prevent timeout errors when saving lots of products.
+= 2.140 =
+* Compatibility with WooCommerce 10.6.
 
-= 1.16 =
-* Stock settings can be changed on variations now.
+= 2.139 =
+* Allow negative number for product stock.
 
-= 1.15 =
-* Fixed a bug that could prevent Sale Price from being bulk changed.
+= 2.138 =
+* Replaced deprecated set_stock with wc_update_product_stock.
 
-= 1.14 =
-* Added some hooks for other plugin authors to add functionality. Output SQL errors on filter to aid in troubleshooting.
-
-= 1.11 =
-* Added the ability to clear price fields.
-
-= 1.9 =
-* Allow whole number prices to be bulk updated to decimal values (for example, $4 can be changed to $4.50).
-
-= 1.8 =
-* Fixed an issue that prevented variations from updating due to caching.
-
-= 1.7 =
-* Stock fields no longer appear if you don't have the Manage Stock option enabled in WooCommerce.
-
-= 1.6 =
-* Added support for the WooCommerce Subscriptions plugin!
-* Pro version includes support for the WooCommerce Brands plugin.
-* Admin-level access is no longer required. Now works for any user with the Shop Manager role (or greater).
-* Small bugfixes.
-
-= 1.5 =
-* Fixed an issue with Price not updating sometimes. Added social share buttons.
-
-= 1.4 =
-* Added Help Documentation.
-
-= 1.3 =
-* Small bugfixes.
-
-= 1.2 =
-* Fixed an issue that could cause the Currency or Text bulk edit dialog to be blank.
-
-= 1.1 =
-* Removed erroneous dollar sign on the bulk change number dialog.
-
-= 1.0 =
-* Initial version
+= Previous versions =
+* See changelog.txt
 
 == Upgrade Notice ==
 
-= 1.24 =
-* Added matched record count. Statuses pulled from system rather than hard-coded with default statuses.
-
-= 1.23 =
-* Changed how prices are saved internally.
-
-= 1.22 =
-* Added a status update to the save process.
-
-= 1.21 =
-* Fixed a potential error for larger queries.
-
-= 1.20 =
-* Fixed an issue that can be caused by filtering on multiple fields.
-
-= 1.19 =
-* Updated SQL statement to allow for larger result sets to be processed during filtering.
-
-= 1.18 =
-* Reduce extra calls to clearing transients.
-
-= 1.17 =
-* Increased timeout during save to prevent timeout errors when saving lots of products.
-
-= 1.16 =
-* Stock settings can be changed on variations now.
-
-= 1.15 =
-* Fixed a bug that could prevent Sale Price from being bulk changed.
-
-= 1.14 =
-* Added some hooks for other plugin authors to add functionality. Output SQL errors on filter to aid in troubleshooting.
-
-= 1.11 =
-* Added the ability to clear price fields.
-
-= 1.9 =
-* Allow whole number prices to be bulk updated to decimal values (for example, $4 can be changed to $4.50).
-
-= 1.8 =
-* Fixed an issue that prevented variations from updating due to caching.
-
-= 1.7 =
-* Stock fields no longer appear if you don't have the Manage Stock option enabled in WooCommerce.
-
-= 1.6 =
-* Added support for the WooCommerce Subscriptions plugin!
-* Pro version includes support for the WooCommerce Brands plugin.
-* Admin-level access is no longer required. Now works for any user with the Shop Manager role (or greater).
-* Small bugfixes.
-
-= 1.5 =
-* Fixed an issue with Price not updating sometimes. Added social share buttons.
-
-= 1.4 =
-* Added Help Documentation.
-
-= 1.3 =
-* Small bugfixes.
-
-= 1.2 =
-* Fixed an issue that could cause the Currency or Text bulk edit dialog to be blank.
-
-= 1.0 =
-Initial version
+= 2.147 =
+* Bug fixes and other enhancements.
 
 == Frequently Asked Questions ==
-**How many products can this plugin modify at a time?**
 
-* This depends on your server. The plugin itself doesn't limit the number of items that can be changed at once.
+**Can I bulk edit product variations?**
+
+Yes. Variations are edited just as quickly as simple products, including their prices, SKUs and stock.
+
+**Can I change prices by a percentage?**
+
+Yes. Raise or lower regular prices by a fixed amount or a percentage. The preview highlights every price drop in red so mistakes are easy to spot before you save.
+
+**Can I undo a change?**
+
+Yes, until you save. Nothing is written to your store until you click Save, and you can undo changes before then.
+
+**Does it work with large catalogs?**
+
+Yes. It is built to stay fast and responsive with large WooCommerce product catalogs.
 
 **What is included with the Pro version?**
 
+* The <a href="https://pimwick.com/pw-bulk-edit">Pro version</a> includes even more great features:
+* Edit so many more fields such as Categories, Sale Prices, Dates, and more! <a href="https://pimwick.com/pw-bulk-edit">Click here to see the full list.</a>
+* Create new Variations
+* Modify selected Attributes
+* Bulk change the Sale Price based on Regular Price
+* Additional Filter options like "Is Empty" and "Is Not Empty"
 * Save and load filters
-* Edit Categories
-* Edit Sale Price, Sale Start Date, and Sale End Date
-* Support for WooCommerce Brands plugin
-* Bulk change the Sale price based on Regular price
-* Edit the Shipping Class
-* 1 year of support
-* 1 year of upgrades
+* Support for other plugins like WooCommerce Brands
+* <a href="https://pimwick.com/pw-bulk-edit"><strong>Learn more</strong></a>
 
 **Where can I get the Pro version?**
 
-* Buy the Pro Version for only $20 here: https://pimwick.com/pw-bulk-edit
+* Buy the Pro Version here: <a href="https://pimwick.com/pw-bulk-edit">https://www.pimwick.com/pw-bulk-edit/</a>
